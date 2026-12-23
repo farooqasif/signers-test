@@ -72,7 +72,7 @@ sources:
 
 1. Priya opens the shared link on her phone and sees the heading "Enter your email", one field showing "name@example.com", and an "Enter" button below it (REQ-01, REQ-02, REQ-03, REQ-15, REQ-16).
 2. She types " priya@acme.com " and presses the Enter key on her keyboard (REQ-04, REQ-05).
-3. The system removes the spaces and checks the format (REQ-06, REQ-19). The address is new, so the system saves one record with "priya@acme.com" and the submission date and time (REQ-10).
+3. The system removes the whitespace at the start and end and checks the format (REQ-06, REQ-19). The address is new, so the system saves one record with "priya@acme.com" and the submission date and time (REQ-10).
 4. Within 2 seconds, still on the same page, the field clears and she sees "Thank you. Your email has been submitted." (REQ-11, REQ-13, REQ-14).
 
 ### UJ-2 — Omar fixes a mistyped address
@@ -114,7 +114,7 @@ flowchart TD
 - **REQ-04 — Submit by button:** When the visitor presses the Enter button, the page shall submit the entry.
 - **REQ-05 — Submit by keyboard:** When the visitor presses the keyboard Enter key while the input field has focus, the page shall submit the entry. [ASSUMPTION: the key acts only while the field has focus.]
 - **REQ-06 — Trim the entry:** When the system receives an entry, the system shall remove the whitespace (spaces, tabs and other blank characters) at the start and end of the entry before it checks the entry.
-- **REQ-07 — Empty entry:** IF the entry is empty after spaces are removed, THEN the page shall show "Please enter your email address." and keep the entry in the field.
+- **REQ-07 — Empty entry:** IF the entry is empty after whitespace is removed, THEN the page shall show "Please enter your email address." and keep the entry in the field.
 - **REQ-08 — Invalid format:** IF the email address does not meet the format rule in REQ-19, THEN the page shall show "Please enter a valid email address." and keep the entry in the field.
 - **REQ-09 — Duplicate message:** IF the email address matches a stored email address without regard to upper and lower case, THEN the page shall show "This email has already been submitted." and keep the entry in the field. [ASSUMPTION: the entry stays in the field, as for the other rejected cases.]
 - **REQ-10 — Save a new address:** When the system receives a valid email address that is not already stored, the system shall save one submission record that holds the email address and the submission date and time. [ASSUMPTION: the address is saved as entered after spaces are removed, without changing its case; the date and time come from the server clock, in UTC, at the moment of saving.]
@@ -126,7 +126,7 @@ flowchart TD
 - **REQ-16 — No sign-in:** The page shall accept submissions from anyone who has the link, without sign-in.
 - **REQ-17 — No save on rejection:** IF the entry is empty, fails the format rule, or matches a stored email address, THEN the system shall not save a submission record.
 - **REQ-18 — Original record kept:** IF the email address matches a stored email address, THEN the system shall keep the stored submission record unchanged.
-- **REQ-19 — Format rule:** The system shall accept an email address as valid only when it has exactly one "@", at least one character before the "@", a domain after the "@" that contains at least one dot, does not start or end with a dot, and has no empty part between dots, and no whitespace (spaces, tabs or other blank characters), commas or semicolons. For example, "omar@.com" and "omar@acme.com." are invalid. [ASSUMPTION: the simplest rule that matches the client's example "name@example.com". An entry that holds more than one address fails this rule, as the client requires.]
+- **REQ-19 — Format rule:** The system shall accept an email address as valid only when it has exactly one "@", at least one character before the "@", and a domain after the "@" that contains at least one dot, does not start or end with a dot, and has no empty part between dots. The address shall also contain no whitespace (spaces, tabs or other blank characters), commas or semicolons. For example, "omar@.com" and "omar@acme.com." are invalid. [ASSUMPTION: the simplest rule that matches the client's example "name@example.com". An entry that holds more than one address fails this rule, as the client requires.]
 - **REQ-20 — Page messages only:** The page shall show the messages in this document instead of the browser's built-in validation messages.
 - **REQ-21 — Simultaneous duplicates:** IF two submissions of the same new email address arrive at the same time, THEN the system shall save one submission record.
 - **REQ-22 (OKR-1) — Pass test, records:** When the dev team runs the pass test against an empty table with 6 valid unique addresses, 2 invalid entries (one of them holding two addresses), 1 empty entry and 1 repeat of a saved address in different case, the system shall hold exactly 6 submission records at the end.
@@ -142,7 +142,7 @@ flowchart TD
 
 ## Rules, edge cases and failure modes
 
-The system checks an entry in this order and stops at the first case that applies:
+Rows 1 to 8 are the system's checks, in order; it stops at the first case that applies. Rows 9 to 11 are what the page does when no result comes in time, the system cannot be reached, or a result arrives late:
 
 | # | Case | What the product does | Saves? | Field afterwards | REQ |
 |---|---|---|---|---|---|
@@ -186,7 +186,7 @@ No analytics (out of scope). OKR-1 is measured by running the pass test (REQ-22,
 
 ## Chunky story slice map
 
-- **Story 1 — A visitor submits an address and it is saved.** Outcome: from the shared link, a visitor on any supported browser enters an address by button or Enter key, a record is saved, and they see the confirmation within 2 seconds. If the check or save fails, or no result arrives within 2 seconds, their entry is kept and the page says so. Delivers UJ-1 and the failure flow.
+- **Story 1 — A visitor submits an address and it is saved.** Outcome: from the shared link, a visitor on any supported browser enters an address by button or Enter key, a record is saved, and they see the confirmation within 2 seconds. If the check or save fails, the system cannot be reached, or no result arrives within 2 seconds, their entry is kept and the page says so; the error shows at once when the system cannot be reached, and a result that arrives after the error is ignored. While a submission waits, the field is locked and further presses do nothing; a new submission removes the previous message; no log holds the address. Delivers UJ-1 and the failure flow.
 - **Story 2 — Wrong or repeated entries are rejected.** Outcome: empty, invalid, several-address and duplicate entries save nothing and show their own message, and the 10-submission pass test passes. Delivers UJ-2 and UJ-3.
 - **Outside the stories:** REQ-23 (delete test data) is an operational task the dev team does after the PM declares the POC ended.
 
