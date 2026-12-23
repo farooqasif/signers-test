@@ -1,0 +1,4 @@
+node_modules/
+.hgate/
+.DS_Store
+_bmad/custom/*.user.toml

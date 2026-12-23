@@ -1,0 +1,32 @@
+{
+  "name": "signers-test",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "jest --passWithNoTests",
+    "verify:spec": "node tools/verify-spec/verify.mjs --root .",
+    "verify:bdd": "node tools/bdd-traceability/verify.mjs --root .",
+    "verify:tickets": "node tools/ticket-check/check.mjs",
+    "verify:properties": "node tools/business-verification/verify.mjs --root .",
+    "pipeline": "node tools/pipeline/state.mjs",
+    "team": "node tools/pipeline/team.mjs",
+    "project:sync": "node tools/project-projection/generate.mjs --root .",
+    "project:check": "node tools/project-projection/generate.mjs --root . --check",
+    "project:status": "node tools/project-status/generate.mjs --root ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.20.8",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5.9.3"
+  }
+}
