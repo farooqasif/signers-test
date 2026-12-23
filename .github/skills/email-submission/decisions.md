@@ -91,3 +91,11 @@ REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
 **Findings:** The confirmed domain map treats it as an operational task for the dev team.
 
 **Decision/Action:** It is listed in `SKILL.md` as an operational requirement, with no scenario and no code.
+
+## PM approval of the business rules
+
+**Asked:** Does the PM approve the business rules in the refined specification?
+
+**Findings:** `SKILL.md` at commit 4487185 lists BR-01 to BR-23, each traced to PRD v1.3.0. EMAIL-SUBMIT-018 and EMAIL-SUBMIT-019 were added for BR-17 and BR-18.
+
+**Decision/Action:** Farooq Asif (PM) approved BR-01 to BR-23 and scenarios EMAIL-SUBMIT-018 and EMAIL-SUBMIT-019 on 2026-12-23, in the main pipeline session ("yes, I approve"; `team.mjs check --role pm` passed as farooqasif). This is not `GATE-REF-APPROVAL`, which waits on Badar (Tech lead).
