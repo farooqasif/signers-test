@@ -1,0 +1,6 @@
+[[epic]]
+id = 1
+slug = "epic-email-submission"
+title = "Email Submission"
+description = "A visitor enters an email address on one shared page and it is saved once, reliably, with a clear message for every outcome."
+covers = ["email-submission"]

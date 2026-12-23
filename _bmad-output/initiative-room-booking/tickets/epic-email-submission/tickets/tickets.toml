@@ -1,0 +1,23 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Submit an email address"
+description = "A visitor enters an email address on one page, and it is saved reliably."
+verify = "Every EMAIL-SUBMIT scenario passes in the tests, the tech lead has signed off, and QA has checked staging."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-06", "REQ-09", "REQ-10", "REQ-11", "REQ-12", "REQ-13", "REQ-14", "REQ-16", "REQ-19", "REQ-24", "REQ-26", "REQ-27", "REQ-28", "REQ-29", "REQ-30", "REQ-31", "INV-1", "INV-2", "INV-4"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Reject wrong or repeated entries"
+description = "Empty, invalid and repeated entries save nothing, and the visitor sees why."
+verify = "Every EMAIL-REJECT scenario passes in the tests, including the 10-submission test, the tech lead has signed off, and QA has checked staging."
+covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-11", "REQ-13", "REQ-14", "REQ-17", "REQ-18", "REQ-19", "REQ-20", "REQ-21", "REQ-22", "REQ-25", "REQ-26", "INV-3", "OKR-1"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
