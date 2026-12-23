@@ -9,7 +9,8 @@ updated: "2026-12-23"
 sources:
   - ../../notes/client-call-poc-request.md
   - ../../distill-sources/client-call-poc-request.txt
-  - "Tamer's written answers to OQ-1..OQ-9, pasted by the PM on 2026-12-23"
+  - ../../distill-sources/tamer-answers-oq1-oq9.md
+  - tech-lead-review-v1.2.0.md
 ---
 
 # Email entry page POC
@@ -19,7 +20,7 @@ sources:
 - [Context](#context): purpose, who uses it, what is out, the pass test
 - [Invariants](#invariants): binding rules
 - [Journeys and flows](#journeys-and-flows): submit, correct, duplicate, failure
-- [Requirements](#requirements): REQ-01 to REQ-23
+- [Requirements](#requirements): REQ-01 to REQ-26
 - [Rules, edge cases and failure modes](#rules-edge-cases-and-failure-modes): the order of checks and each message
 - [Instrumentation](#instrumentation): how the pass test is run and read
 - [Seams](#seams): the database table
@@ -29,7 +30,7 @@ sources:
 
 ## Context
 
-**Source:** a call between Farooq (Tintash) and Tamer (client), distilled in [client-call-poc-request.md](../../notes/client-call-poc-request.md), plus Tamer's written answers to the nine follow-up questions. There is no parent PRD.
+**Source:** a call between Farooq (Tintash) and Tamer (client), distilled in [client-call-poc-request.md](../../notes/client-call-poc-request.md), plus [Tamer's written answers](../../distill-sources/tamer-answers-oq1-oq9.md) to the nine follow-up questions. Badar's [tech lead review](tech-lead-review-v1.2.0.md) asked for the revisions in REQ-15, REQ-22 to REQ-26. There is no parent PRD.
 
 **Initiative placement.** The PM placed this POC under the Room booking initiative for administrative reasons only. The POC has no room-booking behaviour.
 
@@ -41,9 +42,9 @@ sources:
 
 **Key result.**
 
-- **OKR-1 — The pass test passes.** Ten test submissions are run: 6 valid and unique, 2 invalid, 1 empty and 1 duplicate. The POC passes only if all three hold: exactly 6 records are saved; the other 4 submissions save nothing new; every submission shows the correct message within 2 seconds. This is a pass/fail result, so it has no Passable/Good/Excellent bands. REQ-14 and REQ-22 make it executable.
+- **OKR-1 — The pass test passes.** Ten test submissions are run: 6 valid and unique, 2 invalid, 1 empty and 1 duplicate. The POC passes only if all three hold: exactly 6 records are saved; the other 4 submissions save nothing new; every submission shows the correct message within 2 seconds. This is a pass/fail result, so it has no Passable/Good/Excellent bands. REQ-14, REQ-22 and REQ-26 make it executable.
 
-**Operational commitment.** The page stays internal because it has no privacy or consent wording. The test data is deleted when the POC ends (REQ-23).
+**Operational commitment.** The page stays internal because it has no privacy or consent wording. The test data is deleted after the PM declares the POC ended (REQ-23), because the addresses may belong to real people.
 
 **Nouns:**
 
@@ -84,9 +85,9 @@ sources:
 1. Priya later submits "Priya@Acme.com".
 2. The system finds the address already stored, ignoring case. Nothing new is saved, the original record stays unchanged, and she sees "This email has already been submitted." (REQ-09, REQ-17, REQ-18).
 
-### Alternate flow — the system cannot check or save
+### Alternate flow — the system cannot check or save, or does not answer
 
-If the system cannot check for a duplicate or cannot save the record, the visitor's entry stays in the field and they see "Something went wrong. Please try again." (REQ-12).
+If the system cannot check for a duplicate or cannot save the record, or no result reaches the page within 2 seconds, the visitor's entry stays in the field and they see "Something went wrong. Please try again." (REQ-12, REQ-24). If the save did go through, a retry shows "This email has already been submitted." (REQ-09).
 
 ```mermaid
 flowchart TD
@@ -101,6 +102,7 @@ flowchart TD
   F -- no --> G{Save succeeds?}
   G -- no --> E4
   G -- yes --> OK["Thank you. Your email has been submitted. (field cleared)"]
+  A -. no result within 2 seconds .-> E4
 ```
 
 ## Requirements
@@ -119,15 +121,18 @@ flowchart TD
 - **REQ-12 — Check or save failure:** IF the system cannot check for a stored email address or cannot save the submission record, THEN the page shall keep the entry in the field and show "Something went wrong. Please try again."
 - **REQ-13 — Same page:** The page shall show every result message on the same page, without going to another page.
 - **REQ-14 (OKR-1) — Response time:** When the visitor presses the Enter button or the Enter key, the page shall show the result message within 2 seconds of that press.
-- **REQ-15 — Browsers:** The page shall meet REQ-01 to REQ-14 in the latest stable Chrome, Safari, Firefox and Edge on desktop, Safari on iOS, and Chrome on Android. [ASSUMPTION: this set is what "current desktop and mobile browsers" means.]
+- **REQ-15 — Browsers:** The page shall meet REQ-01 to REQ-14, REQ-20 and REQ-24 in the latest stable Chrome, Safari, Firefox and Edge on desktop, Safari on iOS, and Chrome on Android. [ASSUMPTION: this set is what "current desktop and mobile browsers" means.]
 - **REQ-16 — No sign-in:** The page shall accept submissions from anyone who has the link, without sign-in.
 - **REQ-17 — No save on rejection:** IF the entry is empty, fails the format rule, or matches a stored email address, THEN the system shall not save a submission record.
 - **REQ-18 — Original record kept:** IF the email address matches a stored email address, THEN the system shall keep the stored submission record unchanged.
 - **REQ-19 — Format rule:** The system shall accept an email address as valid only when it has exactly one "@", at least one character before the "@", a domain after the "@" that contains at least one dot and no empty part between dots, and no spaces, commas or semicolons. [ASSUMPTION: the simplest rule that matches the client's example "name@example.com". An entry that holds more than one address fails this rule, as the client requires.]
 - **REQ-20 — Page messages only:** The page shall show the messages in this document instead of the browser's built-in validation messages.
 - **REQ-21 — Simultaneous duplicates:** IF two submissions of the same new email address arrive at the same time, THEN the system shall save one submission record.
-- **REQ-22 (OKR-1) — Pass test:** When the dev team runs the pass test against an empty table with 6 valid unique addresses, 2 invalid entries (one of them holding two addresses), 1 empty entry and 1 repeat of a saved address in different case, the system shall hold exactly 6 submission records at the end.
-- **REQ-23 — Delete test data:** When the POC ends, the dev team shall delete all submission records.
+- **REQ-22 (OKR-1) — Pass test, records:** When the dev team runs the pass test against an empty table with 6 valid unique addresses, 2 invalid entries (one of them holding two addresses), 1 empty entry and 1 repeat of a saved address in different case, the system shall hold exactly 6 submission records at the end.
+- **REQ-23 — Delete test data:** When the PM declares the POC ended in writing to Tamer, the dev team shall delete all submission records within 1 working day.
+- **REQ-24 — No answer in time:** IF the page receives no result within 2 seconds of the button or key press, THEN the page shall keep the entry in the field and show "Something went wrong. Please try again."
+- **REQ-25 — Simultaneous duplicate message:** IF the system does not save a submission because a simultaneous submission of the same email address was saved, THEN the page shall show "This email has already been submitted." to that visitor.
+- **REQ-26 (OKR-1) — Pass test, messages:** When the dev team runs the pass test in REQ-22, the page shall show the correct message for each of the 10 submissions within 2 seconds of its press.
 
 ## Rules, edge cases and failure modes
 
@@ -142,20 +147,21 @@ The system checks an entry in this order and stops at the first case that applie
 | 5 | Address already stored, ignoring case | "This email has already been submitted." | No; original unchanged | Entry kept [ASSUMPTION] | REQ-09, REQ-17, REQ-18 |
 | 6 | Save fails | "Something went wrong. Please try again." | No | Entry kept | REQ-12 |
 | 7 | New valid address | "Thank you. Your email has been submitted." | One record | Cleared | REQ-10, REQ-11 |
-| 8 | Same new address submitted twice at the same time | One record is saved | One record | — | REQ-21 |
+| 8 | Same new address submitted twice at the same time | First: "Thank you. Your email has been submitted." Second: "This email has already been submitted." | One record | As in rows 7 and 5 | REQ-21, REQ-25 |
+| 9 | No result reaches the page within 2 seconds | "Something went wrong. Please try again." A retry after a save that went through shows the duplicate message. | Possibly, if the save went through | Entry kept | REQ-24, REQ-09 |
 
 Browser pop-up validation never replaces these messages (REQ-20).
 
 ## Instrumentation
 
-No analytics (out of scope). OKR-1 is measured by running the pass test (REQ-22):
+No analytics (out of scope). OKR-1 is measured by running the pass test (REQ-22, REQ-26):
 
 | What | How it is read | By whom |
 |---|---|---|
 | Starting state: the table is empty | Count the rows in the database table before the run | Dev team |
 | Records saved (expected: exactly 6) | Count the rows after the run | Dev team |
 | Nothing new saved by the 4 rejected submissions | Row count unchanged after each one; the duplicate's original record unchanged | Dev team |
-| Correct message within 2 seconds for all 10 | Time from each button or key press to the message appearing (REQ-14) | Dev team |
+| Correct message within 2 seconds for all 10 | Time from each button or key press to the message appearing (REQ-14, REQ-26) | Dev team |
 
 ## Seams
 
@@ -170,9 +176,9 @@ No analytics (out of scope). OKR-1 is measured by running the pass test (REQ-22)
 
 ## Chunky story slice map
 
-- **Story 1 — A visitor submits an address and it is saved.** Outcome: from the shared link, a visitor on any supported browser enters an address by button or Enter key, a record is saved, and they see the confirmation within 2 seconds. If the check or save fails, their entry is kept and the page says so. Delivers UJ-1 and the failure flow.
+- **Story 1 — A visitor submits an address and it is saved.** Outcome: from the shared link, a visitor on any supported browser enters an address by button or Enter key, a record is saved, and they see the confirmation within 2 seconds. If the check or save fails, or no result arrives within 2 seconds, their entry is kept and the page says so. Delivers UJ-1 and the failure flow.
 - **Story 2 — Wrong or repeated entries are rejected.** Outcome: empty, invalid, several-address and duplicate entries save nothing and show their own message, and the 10-submission pass test passes. Delivers UJ-2 and UJ-3.
-- **Outside the stories:** REQ-23 (delete test data) is an operational task the dev team does when the POC ends.
+- **Outside the stories:** REQ-23 (delete test data) is an operational task the dev team does after the PM declares the POC ended.
 
 **100% REQ Coverage Matrix**
 
@@ -181,28 +187,28 @@ No analytics (out of scope). OKR-1 is measured by running the pass test (REQ-22)
 | REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06 | Story 1 |
 | REQ-07, REQ-08, REQ-09 | Story 2 |
 | REQ-10, REQ-11, REQ-12, REQ-13 | Story 1 |
-| REQ-14 (OKR-1) | Story 1 |
+| REQ-14 (OKR-1), REQ-24 | Story 1 |
 | REQ-15, REQ-16 | Story 1 |
-| REQ-17, REQ-18, REQ-19, REQ-20, REQ-21 | Story 2 |
-| REQ-22 (OKR-1) | Story 2 |
-| REQ-23 | Outside the stories (operational, at POC end) |
+| REQ-17, REQ-18, REQ-19, REQ-20, REQ-21, REQ-25 | Story 2 |
+| REQ-22 (OKR-1), REQ-26 (OKR-1) | Story 2 |
+| REQ-23 | Outside the stories (operational, after the PM declares the end) |
 | INV-1, INV-2, INV-4 | Story 1 |
 | INV-3 | Story 2 |
 
-Every REQ, both OKR-1 measurements and every invariant has an owner. Nothing is uncovered.
+Every REQ, all three OKR-1 measurements and every invariant has an owner. Nothing is uncovered.
 
 ## Open questions
 
-No open questions remain. Tamer answered all nine in writing, and said anything not covered should take the simplest option. Answers and where they landed:
+No open questions remain. Tamer [answered all nine in writing](../../distill-sources/tamer-answers-oq1-oq9.md), and said anything not covered should take the simplest option. Answers and where they landed:
 
 | Question | Answer (summary) | Lands in |
 |---|---|---|
 | OQ-1 Purpose | Prove entry, submit and reliable save; nothing more | Context |
 | OQ-2 Visitor | Internal teams (Tintash and the client) and invited stakeholders by shared link; no login; current desktop and mobile browsers | Context, REQ-15, REQ-16 |
-| OQ-3 Success | 10-submission pass test | OKR-1, REQ-14, REQ-22, Instrumentation |
+| OQ-3 Success | 10-submission pass test | OKR-1, REQ-14, REQ-22, REQ-26, Instrumentation |
 | OQ-4 One or many | One per submission; several count as invalid | REQ-19 |
 | OQ-5 Destination | One database table with address and date/time; nothing sent elsewhere; read directly | REQ-10, INV-4, Seams |
 | OQ-6 After submit | Same page, field clears, thank-you message; on failure entry kept with error | REQ-11, REQ-12, REQ-13 |
 | OQ-7 Validation | Format only, after trimming; empty and invalid messages; entry stays | REQ-06, REQ-07, REQ-08, REQ-17, REQ-19 |
-| OQ-8 Duplicates | Stored once ignoring case; original unchanged; duplicate message | INV-3, REQ-09, REQ-17, REQ-18, REQ-21 |
-| OQ-9 Page and exclusions | Heading, placeholder, "Enter" button and key; exclusion list; internal only; test data deleted at end | REQ-01 to REQ-05, REQ-23, Context |
+| OQ-8 Duplicates | Stored once ignoring case; original unchanged; duplicate message | INV-3, REQ-09, REQ-17, REQ-18, REQ-21, REQ-25 |
+| OQ-9 Page and exclusions | Heading, placeholder, "Enter" button and key; exclusion list; internal only; test data deleted at end (end declared by the PM, per the tech lead review) | REQ-01 to REQ-05, REQ-23, Context |
