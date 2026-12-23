@@ -1,0 +1,116 @@
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+
+import { Client } from 'pg';
+
+import { migrate } from '../../src/email-submission/infrastructure/persistence/migrate';
+import { createSequelize } from '../../src/email-submission/infrastructure/persistence/sequelize.config';
+
+const setting = (name: string): string => {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is not set: run the tests through Jest's global setup`);
+  return value;
+};
+
+const urlFor = (user: string, database: string) =>
+  `postgres://${user}:test-only@127.0.0.1:${setting('TEST_PG_PORT')}/${database}`;
+
+export interface StoredRecord {
+  comparison_key: string;
+  email_address: string;
+  submitted_at: Date;
+}
+
+/** A separate, migrated database on the test PostgreSQL. The application's role may only read and insert. */
+export class TestDatabase {
+  private constructor(
+    readonly name: string,
+    readonly appUrl: string,
+    readonly admin: Client,
+  ) {}
+
+  static async create(): Promise<TestDatabase> {
+    const name = `test_${randomUUID().replace(/-/g, '')}`;
+    const server = new Client(urlFor('postgres', 'postgres'));
+    await server.connect();
+    await server.query(`CREATE DATABASE ${name}`);
+    await server.end();
+
+    const owner = createSequelize(urlFor('postgres', name));
+    await migrate(owner);
+    await owner.close();
+
+    const admin = new Client(urlFor('postgres', name));
+    await admin.connect();
+    const database = new TestDatabase(name, urlFor('poc_app', name), admin);
+    await database.reset();
+    return database;
+  }
+
+  /** Empties the table and gives the application back its rights. */
+  async reset(): Promise<void> {
+    await this.admin.query('TRUNCATE public.submission_records');
+    await this.admin.query('GRANT SELECT, INSERT ON public.submission_records TO poc_app');
+  }
+
+  async refuse(right: 'SELECT' | 'INSERT'): Promise<void> {
+    await this.admin.query(`REVOKE ${right} ON public.submission_records FROM poc_app`);
+  }
+
+  async store(emailAddress: string, submittedAt: Date): Promise<void> {
+    await this.admin.query('INSERT INTO public.submission_records VALUES ($1, $2, $3)', [
+      emailAddress.toLowerCase(),
+      emailAddress,
+      submittedAt,
+    ]);
+  }
+
+  async records(): Promise<StoredRecord[]> {
+    const { rows } = await this.admin.query<StoredRecord>(
+      'SELECT * FROM public.submission_records ORDER BY submitted_at, comparison_key',
+    );
+    return rows;
+  }
+
+  async addresses(): Promise<string[]> {
+    return (await this.records()).map((record) => record.email_address);
+  }
+
+  /**
+   * Makes one database step hang by holding a lock in an open transaction: the lookup waits for the
+   * whole table, the save waits for an uncommitted record with the same key. Returns the release.
+   */
+  async blockStep(step: 'lookup' | 'save', comparisonKey: string): Promise<() => Promise<void>> {
+    const blocker = new Client(urlFor('postgres', this.name));
+    await blocker.connect();
+    await blocker.query('BEGIN');
+    if (step === 'lookup') {
+      await blocker.query('LOCK TABLE public.submission_records IN ACCESS EXCLUSIVE MODE');
+    } else {
+      await blocker.query('INSERT INTO public.submission_records VALUES ($1, $1, now())', [comparisonKey]);
+    }
+    return async () => {
+      await blocker.query('ROLLBACK');
+      await blocker.end();
+    };
+  }
+
+  /**
+   * The complete PostgreSQL server log so far. Writes a marker to the log and waits for it, so
+   * everything logged before this call is included.
+   */
+  async serverLog(): Promise<string> {
+    const marker = `log-marker-${randomUUID()}`;
+    await this.admin.query(`DO $$ BEGIN RAISE LOG '${marker}'; END $$`);
+    for (const end = Date.now() + 5000; Date.now() < end; ) {
+      const log = await readFile(setting('TEST_PG_LOG'), 'utf8');
+      if (log.includes(marker)) return log;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error('The PostgreSQL log did not show the marker');
+  }
+
+  async close(): Promise<void> {
+    await this.admin.end();
+  }
+}

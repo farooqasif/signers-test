@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Enter your email</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { max-width: 24rem; margin: 4rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; }
+      input, button { box-sizing: border-box; width: 100%; padding: 0.6rem; font: inherit; }
+      button { margin-top: 0.75rem; }
+    </style>
+    <script type="module" src="/page.js"></script>
+  </head>
+  <body>
+    <h1 id="heading">Enter your email</h1>
+    <form id="submission" novalidate>
+      <!-- No name: the browser never puts the entry in a URL. No spell check: some browsers send the text away. -->
+      <input
+        id="entry"
+        type="text"
+        inputmode="email"
+        placeholder="name@example.com"
+        aria-labelledby="heading"
+        spellcheck="false"
+      />
+      <button type="submit">Enter</button>
+    </form>
+    <p id="message" role="status"></p>
+  </body>
+</html>
