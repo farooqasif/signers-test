@@ -17,12 +17,12 @@ Farooq (PM) on 2026-12-23 and added to the PRD in v1.3.0. EMAIL-SUBMIT-019
 comes from the tech lead review of PRD v1.3.0, note 2. EMAIL-SUBMIT-020 to -025
 and EMAIL-REJECT-011 and -012 come from the spec review of 2026-12-23.
 
-## Waiting for Farooq (PM)
+## Confirmed by Farooq (PM) on 2026-12-23
 
-| Scenario | Open item | Proposed rule |
+| Scenario | Open item | Rule |
 |---|---|---|
-| EMAIL-SUBMIT-025 | OI-3 [OPEN] | A save can succeed although the database's reply is lost |
-| EMAIL-REJECT-012 | OI-6 [OPEN] | An entry too large for one request gets the error message |
+| EMAIL-SUBMIT-025 | OI-3, resolved | A save can succeed although the database's reply is lost (BR-13) |
+| EMAIL-REJECT-012 | OI-6, resolved | An entry too large for one request gets the error message (BR-24) |
 
 ## Feature: Submit an email address
 

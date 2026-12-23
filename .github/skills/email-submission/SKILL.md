@@ -11,7 +11,7 @@ description: >
 
 # Email Submission — Bounded Context
 
-**Draft update, not approved.** Fixes from the spec review of 2026-12-23. Text marked `[OPEN]` waits for Farooq (PM); see OI-3 to OI-6 in `status.md`.
+**Draft update, not approved.** Fixes from the spec review of 2026-12-23. Farooq (PM) answered OI-3 to OI-6 on 2026-12-23 (see `status.md` and `decisions.md`). The changed business rules wait for Farooq's approval, and the updated specification waits for Badar (Tech lead) to approve it.
 
 BR-01 to BR-23 trace to the approved PRD v1.3.0. BR-24 to BR-26 are technical
 rules from the spec review. Approvals are recorded in `status.md` and
@@ -118,7 +118,7 @@ Scenario IDs are short here: `SUBMIT-001` means `EMAIL-SUBMIT-001`.
 10. **BR-10** When two submissions of the same new address arrive together, one is saved and the other gets the duplicate message. (PRD: REQ-21, REQ-25. Scenarios: REJECT-008.)
 11. **BR-11** A new valid address is saved as typed after trimming, with the submission date and time from the server clock in UTC. (PRD: REQ-10. Scenarios: SUBMIT-002, SUBMIT-006.)
 12. **BR-12** The checks run in the order empty, format, duplicate, save, and stop at the first case that applies. (PRD: PRD case table. Scenarios: REJECT-009.)
-13. **BR-13** If the duplicate check or the save fails, the result is the error message and no record is saved. [OPEN] OI-3, proposed rewording: "If the duplicate check fails, the save fails, or the database's reply to the save is lost, the visitor sees the error message. No record is saved when the check fails or the database refuses the save. When the reply is lost, the record may have been saved, and a retry then shows the duplicate message." (PRD: REQ-12. Scenarios: SUBMIT-007, SUBMIT-008, SUBMIT-025.)
+13. **BR-13** If the duplicate check fails, the save fails, or the database's reply to the save is lost, the visitor sees the error message. No record is saved when the check fails or the database refuses the save. When the reply is lost, the record may have been saved, and a retry then shows the duplicate message. (PRD: REQ-12; differs from PRD rules row 6, an accepted gap in `decisions.md`. Scenarios: SUBMIT-007, SUBMIT-008, SUBMIT-025.)
 14. **BR-14** Every message appears on the same page, using the page's own text and never the browser's built-in validation. (PRD: REQ-13, REQ-20. Scenarios: SUBMIT-002, REJECT-005.)
 15. **BR-15** The field is cleared only when a record is saved. In every other case the entry stays so it can be corrected and submitted again. (PRD: REQ-07, REQ-08, REQ-09, REQ-11, REQ-12. Scenarios: SUBMIT-002, SUBMIT-007, REJECT-001, REJECT-002, REJECT-006, REJECT-007.)
 16. **BR-16** The message appears within 2 seconds of the press. If no result has arrived by then, the page shows the error message and keeps the entry. That error counts as on time. (PRD: REQ-14, REQ-24, REQ-26. Scenarios: SUBMIT-002, SUBMIT-009, REJECT-010.)
@@ -129,7 +129,7 @@ Scenario IDs are short here: `SUBMIT-001` means `EMAIL-SUBMIT-001`.
 21. **BR-21** In BR-05, BR-06 and BR-07, whitespace means spaces, tabs and other blank characters, not only the space character. The exact set is JavaScript's standard whitespace, listed in `domain-model.md`. (PRD: REQ-06, REQ-19. Scenarios: SUBMIT-017, REJECT-003, REJECT-004.)
 22. **BR-22** When the page cannot reach the system, it shows the error message at once, without waiting the 2 seconds, and keeps the entry. (PRD: REQ-29. Scenarios: SUBMIT-010, SUBMIT-019.)
 23. **BR-23** The message from the previous submission disappears when a new submission starts. (PRD: REQ-30. Scenarios: SUBMIT-014.)
-24. **BR-24** A request that is not valid JSON, has no text entry, or is larger than 100 KB gets an error status, and nothing is saved. [OPEN] OI-6: a visitor whose entry is too large for one request sees the error message, even if the entry is empty or invalid. (PRD: not in PRD; technical, supports REQ-12 and REQ-31. Scenarios: REJECT-011, REJECT-012.)
+24. **BR-24** A request that is not valid JSON, has no text entry, or is larger than 100 KB gets an error status, and nothing is saved. A visitor whose entry is too large for one request sees the error message, even if the entry is empty or invalid; Farooq (PM) accepted this technical limit (OI-6). (PRD: not in PRD; technical, supports REQ-12 and REQ-31. Scenarios: REJECT-011, REJECT-012.)
 25. **BR-25** The system waits at most 2 seconds for the database, counted from the moment it receives the entry. After that the result is failed and no further database step starts. A save already running at that moment may still go through. (PRD: not in PRD; technical, supports REQ-12. Scenarios: SUBMIT-023.)
 26. **BR-26** Each failure the system sees is logged with only the time, the step, an error code and a random request ID. Failures that only the page sees are not recorded. (PRD: not in PRD; technical, supports REQ-31. Scenarios: SUBMIT-016, SUBMIT-023, REJECT-011.)
 
@@ -140,13 +140,13 @@ The pass test (OKR-1, REQ-22, REQ-26) is `EMAIL-REJECT-010`.
 These have no scenario, by decision (see `decisions.md`).
 
 - **Browsers (REQ-15):** before QA sign-off, the team checks REQ-01 to REQ-14, REQ-20, REQ-24 and REQ-27 to REQ-30 by hand in the latest stable Chrome, Safari, Firefox and Edge on desktop, Safari on iOS, and Chrome on Android.
-- **Deleting test data (REQ-23):** the dev team deletes all submission records within 1 working day of the PM declaring the POC ended in writing to Tamer. This is an operational task, not a product capability. [OPEN] OI-4, proposed: "the dev team first takes the page offline, then deletes all submission records, both within 1 working day of the PM declaring the POC ended in writing to Tamer."
+- **Deleting test data (REQ-23):** the dev team deletes all submission records within 1 working day of the PM declaring the POC ended in writing to Tamer. This is an operational task, not a product capability.
 - **HTTPS:** wherever the POC is hosted, the page and `POST /submissions` are served only over HTTPS. There is no rate limit.
 - **Logs (REQ-31):** before the first real address is submitted, whoever runs the database checks the PostgreSQL settings listed in `domain-model.md`, Keeping Addresses Out of Logs.
 
 ## Accepted Risks
 
-- [OPEN] OI-5, proposed: "Anyone with the link can find out whether an address was submitted, because the page says 'This email has already been submitted.' and there is no sign-in. This is accepted for the POC: the link is internal, and only whether an address was submitted is revealed." This follows REQ-09 and REQ-16.
+- Anyone with the link can find out whether an address was submitted, because the page says "This email has already been submitted." and there is no sign-in. This is accepted for the POC: the link is internal, and only whether an address was submitted is revealed. This follows REQ-09 and REQ-16. Farooq (PM) accepted it on 2026-12-23 (OI-5).
 
 ## VO Discipline
 

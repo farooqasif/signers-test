@@ -110,8 +110,8 @@ REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
 **Decision/Action:** Farooq Asif (PM) accepted the gap on 2026-12-23 in the main pipeline session ("I accept the gap"; `team.mjs check --role pm` passed as farooqasif). The PRD stays at v1.3.0, and EMAIL-SUBMIT-019 is the behaviour to build. No scenario or rule changes.
 
 **Spec review fixes.** The entries below come from `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md`
-(finding IDs `ES-nn`). Items that wait for Farooq (PM) are OI-3 to OI-6 in
-`status.md`, not here.
+(finding IDs `ES-nn`). Farooq (PM) answered OI-3 to OI-6 on 2026-12-23; his
+answers are the last four entries below.
 
 ## How addresses stay out of every log
 
@@ -182,3 +182,35 @@ REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
 **Findings:** REQ-24 asks for the error only after 2 seconds without a result, so it cannot appear earlier.
 
 **Decision/Action:** Badar (Tech lead) agreed on 2026-12-23 that this error counts as on time. Farooq (PM) sees this reading of REQ-14 when approving the updated business rules.
+
+## PM accepts the gap between PRD rules row 6 and BR-13
+
+**Asked:** The spec review (ES-02) found that a save can succeed while the database's reply is lost, although PRD v1.3.0 rules table row 6 says "No" under Saves when the save fails (OI-3). Reword BR-13, and patch the PRD or accept the gap?
+
+**Findings:** The system cannot tell a lost reply from a refused save. Row 6 describes what the visitor sees, and a retry gets the duplicate message, as for row 10 above.
+
+**Decision/Action:** Farooq Asif (PM) accepted the proposed BR-13 wording and the gap with row 6 on 2026-12-23, in the main pipeline session (`team.mjs check --role pm` passed as farooqasif). The PRD stays at v1.3.0. EMAIL-SUBMIT-025 covers it.
+
+## Deleting test data stays as REQ-23 says
+
+**Asked:** Should the dev team take the page offline before deleting the test data at the end of the POC (ES-10, OI-4)?
+
+**Findings:** The proposal needed a change to REQ-23.
+
+**Decision/Action:** Farooq Asif (PM) declined it on 2026-12-23, in the main pipeline session (`team.mjs check --role pm` passed as farooqasif). REQ-23 stays as it is: the dev team deletes all submission records within 1 working day of the PM declaring the POC ended in writing to Tamer, with no step to take the page offline first. No PRD change.
+
+## Anyone with the link can learn whether an address was submitted
+
+**Asked:** The duplicate message and the lack of sign-in let anyone with the link find out whether an address was submitted (ES-11, OI-5). Accept it for the POC?
+
+**Findings:** REQ-09 requires the duplicate message and REQ-16 requires no sign-in. The link is internal, and only whether an address was submitted is revealed.
+
+**Decision/Action:** Farooq Asif (PM) accepted the risk for the POC on 2026-12-23, in the main pipeline session (`team.mjs check --role pm` passed as farooqasif). It is listed under Accepted Risks in `SKILL.md`. No PRD change.
+
+## An entry over 100 KB gets the error message
+
+**Asked:** An entry too large for one request gets the error message even when it is empty or invalid, which differs from REQ-07 and REQ-08 in that extreme case (ES-04, OI-6). Accept it as a technical limit?
+
+**Findings:** The 100 KB request limit is described in "Malformed and oversized requests" above. No real email address comes near it.
+
+**Decision/Action:** Farooq Asif (PM) accepted the 100 KB technical limit on 2026-12-23, in the main pipeline session (`team.mjs check --role pm` passed as farooqasif). No PRD change. BR-24 and EMAIL-REJECT-012 cover it.

@@ -1,6 +1,6 @@
 # Email Submission Domain Model
 
-**Draft update, not approved.** Fixes from the spec review of 2026-12-23. Text marked `[OPEN]` waits for Farooq (PM); see OI-3 to OI-6 in `status.md`.
+**Draft update, not approved.** Fixes from the spec review of 2026-12-23. Farooq (PM) answered OI-3 to OI-6 on 2026-12-23 (see `status.md` and `decisions.md`). The changed business rules wait for Farooq's approval, and the updated specification waits for Badar (Tech lead) to approve it.
 
 ## SubmissionRecord (Aggregate Root)
 
@@ -79,7 +79,7 @@ Not whitespace, so kept as part of the address: U+0085, U+180E, U+200B
 - A larger body gets status 413. A body that is not JSON, or whose `entry` is missing or not a string, gets status 400. Both responses have an empty body, nothing is saved, and no part of the request is logged.
 - These errors need their own exception filter. The body parser's error object holds the request body, and a JSON error message can quote part of it.
 - The page treats any other status, an unreadable body or a failed connection as `FAILED`.
-- [OPEN] OI-6: this includes an entry too large for one request, whatever the entry holds.
+- This includes an entry too large for one request, whatever the entry holds. Farooq (PM) accepted this technical limit (OI-6).
 - A failed connection does not prove that nothing was saved: the connection can drop after the entry was sent and saved. The visitor sees the error message, and a retry gets `DUPLICATE`.
 
 ## Enums
@@ -200,4 +200,4 @@ Indexes: the primary key only. Sequelize's automatic `createdAt` and `updatedAt`
 - **Failures are logged without the entry or the email address.** Database errors can quote the conflicting value, so the raw error text is not logged (REQ-31). See Failure Log.
 - **A dropped connection may still have saved the address.** The page cannot tell whether a connection that failed after sending reached the save. It shows the error message as REQ-29 requires; the stored record makes a retry return `DUPLICATE` (tech lead review of PRD v1.3.0, note 2).
 - **No length rule for addresses.** The PRD sets none, so no address is called invalid because of its length. Two technical limits remain: the 100 KB request body, and the size PostgreSQL allows for a primary key value. In both cases the visitor sees the error message.
-- **A lost reply is not a failed save.** The database can save the record and the system can still miss the answer. The system returns `FAILED`; the stored record makes a retry return `DUPLICATE`. [OPEN] OI-3.
+- **A lost reply is not a failed save.** The database can save the record and the system can still miss the answer. The system returns `FAILED`; the stored record makes a retry return `DUPLICATE`. Farooq (PM) accepted the gap with PRD rules row 6 (OI-3; see `decisions.md`).
