@@ -1,4 +1,6 @@
 ---
+tracker_id: "TEST-8"
+remote: "https://tintash.atlassian.net/browse/TEST-8"
 type: epic
 title: "Email Submission"
 parent: "initiative-room-booking"
@@ -32,3 +34,4 @@ Feature. The specification, not this ticket, is the source of behaviour.
 ## Notes
 
 - Decision: 2026-12-23 one epic for the bounded context and one story per Feature, copied from the approved scenarios (Tintash pipeline rule).
+- Decision: 2026-12-23 tracker is Jira (TEST)

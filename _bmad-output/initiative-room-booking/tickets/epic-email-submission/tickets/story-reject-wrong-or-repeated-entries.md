@@ -1,4 +1,6 @@
 ---
+tracker_id: "TEST-10"
+remote: "https://tintash.atlassian.net/browse/TEST-10"
 id: 2
 type: story
 title: "Reject wrong or repeated entries"

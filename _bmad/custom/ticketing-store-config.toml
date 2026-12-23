@@ -1,0 +1,5 @@
+# Jira tracker settings for this project. Copied to _bmad/custom/ticketing-store-config.toml before publishing.
+[tickets]
+store = "jira"
+key = "TEST"
+site = "https://tintash.atlassian.net"

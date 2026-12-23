@@ -1,4 +1,6 @@
 ---
+tracker_id: "TEST-9"
+remote: "https://tintash.atlassian.net/browse/TEST-9"
 id: 1
 type: story
 title: "Submit an email address"
