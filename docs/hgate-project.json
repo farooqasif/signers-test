@@ -20,7 +20,7 @@
       "domainId": "email-collection",
       "classification": "GENERIC",
       "role": "PRIMARY",
-      "lifecycle": "SPEC_REVIEWED",
+      "lifecycle": "REFINING",
       "purpose": "Let a visitor enter an email address on one page, submit it, and have it saved reliably. This context owns the checks on the entry, the submission record and the message the visitor sees. It exists to prove this basic flow only.",
       "owns": ["Trimming of the entry", "Format rule", "One record per address ignoring case", "Submission record", "Result of each submission", "Page messages", "2-second limit"],
       "doesNotOwn": ["Room booking", "Visitor identity", "Mailbox checks", "Sending emails", "Declaring the POC ended (PM)"],
@@ -55,7 +55,7 @@
           "name": "SubmissionRecordRepository",
           "direction": "OUTBOUND",
           "purpose": "Look up and save submission records in this context's own table",
-          "contract": "`exists(address: EmailAddress): Promise<boolean>` and `saveIfNew(record: SubmissionRecord): Promise<'SAVED' or 'ALREADY_STORED'>`; `saveIfNew` returns `ALREADY_STORED` for an existing comparison key without raising a database error; both reject when the table cannot be used"
+          "contract": "`exists(address: EmailAddress): Promise<boolean>` and `saveIfNew(record: SubmissionRecord): Promise<'SAVED' or 'ALREADY_STORED'>`; `saveIfNew` returns `ALREADY_STORED` for an existing comparison key without raising a database error; both reject when the database refuses, fails, or does not answer within its time limit. A rejected `saveIfNew` does not prove that nothing was saved"
         },
         {
           "name": "SubmitEntry",
@@ -65,8 +65,8 @@
         }
       ],
       "acls": [],
-      "nextSkill": "bc-refinement, to settle the review findings before implementation",
-      "blockers": [],
+      "nextSkill": "bc-refinement, to finish settling the review findings before implementation",
+      "blockers": ["`REFINED` waits for Farooq (PM) to answer OI-3 to OI-6 and for Badar (Tech lead) to approve the updated specification (`GATE-REF-APPROVAL`)"],
       "transitions": [
         {
           "date": "2026-12-23",
@@ -95,6 +95,13 @@
           "to": "SPEC_REVIEWED",
           "evidence": "`docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md` approved by Badar (Tech lead)",
           "actor": "`bc-review` session"
+        },
+        {
+          "date": "2026-12-23",
+          "from": "SPEC_REVIEWED",
+          "to": "REFINING",
+          "evidence": "Reopened to settle the spec review findings, as Badar (Tech lead) agreed in the main pipeline session",
+          "actor": "`bc-refinement` session"
         }
       ],
       "gates": [
@@ -169,6 +176,15 @@
           "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
           "signedBy": null,
           "date": "2026-12-23"
+        },
+        {
+          "transition": "SPEC_REVIEWED -> REFINING",
+          "gate": "GATE-PROJ-SYNC",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
+          "signedBy": null,
+          "date": "2026-12-23"
         }
       ],
       "openItems": [
@@ -195,18 +211,35 @@
           "item": "Defaults in the draft spec that are not in the PRD: the error shows at once when the connection fails; the previous message disappears when a new submission starts; logs never contain the email address; a dot at the start or end of the domain is invalid (reading of REQ-19)",
           "owner": "Farooq (PM)",
           "disposition": "Resolved 2026-12-23: Farooq (PM) confirmed all four. PRD v1.3.0 (commit 4ea4123): connection failure REQ-29 (BR-22, EMAIL-SUBMIT-010, EMAIL-SUBMIT-019); previous message REQ-30 (BR-23, EMAIL-SUBMIT-014); logs REQ-31 (BR-17, EMAIL-SUBMIT-016, EMAIL-SUBMIT-018); domain dot REQ-19 (BR-07, EMAIL-REJECT-002). Badar approved PRD v1.3.0 (commit b32e24d)"
+        },
+        {
+          "id": "OI-3",
+          "item": "BR-13 says no record is saved when the save fails, but a save can succeed while the database's reply is lost (spec review ES-02)",
+          "owner": "Farooq (PM)",
+          "disposition": "Open: proposed in the draft update; waits for Farooq to confirm it. No requirement changes; PRD rules row 6 says \"No\" under Saves, so it is either corrected or accepted as a gap, as was done for row 10"
+        },
+        {
+          "id": "OI-4",
+          "item": "Take the page offline before the test data is deleted at the end of the POC (REQ-23, spec review ES-10)",
+          "owner": "Farooq (PM)",
+          "disposition": "Open: proposed in the draft update; waits for Farooq to confirm it. Needs a PRD change to REQ-23"
+        },
+        {
+          "id": "OI-5",
+          "item": "Accepted risk: anyone with the link can find out whether an address was submitted (REQ-09, REQ-16, spec review ES-11)",
+          "owner": "Farooq (PM)",
+          "disposition": "Open: proposed in the draft update; waits for Farooq to confirm it. No PRD change"
+        },
+        {
+          "id": "OI-6",
+          "item": "An entry over 100 KB gets the error message even if it is empty or invalid, which differs from REQ-07 and REQ-08 in this extreme case (spec review ES-04)",
+          "owner": "Farooq (PM)",
+          "disposition": "Open: proposed in the draft update; waits for Farooq to confirm it. No PRD change if accepted as a technical limit"
         }
       ],
       "gateStatus": {
-        "transition": "REFINED -> SPEC_REVIEWED",
+        "transition": "SPEC_REVIEWED -> REFINING",
         "required": [
-          {
-            "gate": "GATE-SREV-REPORT",
-            "kind": "H",
-            "result": "PASS",
-            "date": "2026-12-23",
-            "satisfied": true
-          },
           {
             "gate": "GATE-PROJ-SYNC",
             "kind": "D",
@@ -216,19 +249,19 @@
           }
         ],
         "optional": [],
-        "satisfied": 2,
-        "total": 2,
+        "satisfied": 1,
+        "total": 1,
         "valid": true
       },
       "stats": {
-        "rules": 23,
+        "rules": 26,
         "features": 2,
-        "scenarios": 29,
-        "decisions": 12,
+        "scenarios": 37,
+        "decisions": 18,
         "properties": 0,
         "acls": 0,
         "ports": 3,
-        "openItems": 0,
+        "openItems": 4,
         "openGaps": 0
       },
       "signoffs": [
@@ -265,7 +298,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 58,
+          "line": 61,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: a late result is ignored. Farooq (PM) confirmed it; PRD v1.3.0 REQ-27 (commit 4ea4123); spec BR-19, EMAIL-SUBMIT-011"
@@ -287,7 +320,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 59,
+          "line": 62,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: tabs and other whitespace count as spaces. Farooq (PM) confirmed it; PRD v1.3.0 REQ-06 and REQ-19 (commit 4ea4123); spec BR-21, EMAIL-SUBMIT-017, EMAIL-REJECT-004"

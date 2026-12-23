@@ -1,5 +1,9 @@
 # Email Submission Decisions
 
+**Draft update, not approved.** The entries after "Spec review fixes" and the
+change to "No length limit" were added after the approval below. Badar (Tech
+lead) accepted their direction on 2026-12-23, not their final wording.
+
 Concluded decisions only. Badar (Tech lead) accepted these on 2026-12-23 as part
 of the refinement plan, except "A duplicate save raises no database error" and
 "A dropped connection may still have saved the address", which come from Badar's
@@ -71,7 +75,7 @@ REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
 
 **Findings:** The PRD sets none, and a limit would be a new business rule.
 
-**Decision/Action:** No limit is specified. If the table refuses an address, the visitor sees the error message (REQ-12).
+**Decision/Action:** No limit is specified. If the table refuses an address, the visitor sees the error message (REQ-12). The spec review added a technical limit of 100 KB on the whole request. It is not a rule about addresses: a larger request gets the error message, not the invalid message.
 
 ## No domain events and no external integrations
 
@@ -104,3 +108,61 @@ REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
 **Findings:** The difference is already recorded in "A dropped connection may still have saved the address" above. The page cannot tell whether a save went through after the connection dropped. Row 10 describes what the visitor sees, and a retry gets the duplicate message (BR-18).
 
 **Decision/Action:** Farooq Asif (PM) accepted the gap on 2026-12-23 in the main pipeline session ("I accept the gap"; `team.mjs check --role pm` passed as farooqasif). The PRD stays at v1.3.0, and EMAIL-SUBMIT-019 is the behaviour to build. No scenario or rule changes.
+
+**Spec review fixes.** The entries below come from `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md`
+(finding IDs `ES-nn`). Items that wait for Farooq (PM) are OI-3 to OI-6 in
+`status.md`, not here.
+
+## How addresses stay out of every log
+
+**Asked:** Which settings and design keep addresses out of the application and database logs on every failure (ES-01)?
+
+**Findings:** Checked on 2026-12-23.
+
+- PostgreSQL logs the text of a failing statement by default, also when it times out ([logging](https://www.postgresql.org/docs/current/runtime-config-logging.html), [`statement_timeout`](https://www.postgresql.org/docs/current/runtime-config-client.html)).
+- Sequelize logs every query to the console by default ([getting started](https://sequelize.org/docs/v6/getting-started/)).
+- `bind` values are sent outside the SQL text and `replacements` are not ([raw queries](https://sequelize.org/docs/v6/core-concepts/raw-queries/)).
+- In Sequelize 6.37.8, a `where` value and a `bulkCreate` value appeared in the generated SQL text.
+- A field without a `name` is left out of a native form submission ([HTML standard](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html)).
+
+**Decision/Action:** Raw queries with `bind` for both statements, `logging: false`, the PostgreSQL settings in `domain-model.md`, no error objects in logs, and no `name` on the field. EMAIL-SUBMIT-020 and EMAIL-SUBMIT-022 cover it. EMAIL-SUBMIT-018 and EMAIL-SUBMIT-020 run against a real PostgreSQL.
+
+## The system waits at most 2 seconds for the database
+
+**Asked:** What limit applies to the database on the system side (ES-03)?
+
+**Findings:** By default there is no limit on connecting or on a statement ([node-postgres](https://node-postgres.com/apis/client)). Limits per step alone could add up to more than 2 seconds. A cancelled statement may already have finished.
+
+**Decision/Action:** One total limit of 2 seconds, enforced by the service, with 2-second settings on each step to stop leftover work. Reaching it gives `FAILED`, with no claim that nothing was saved. EMAIL-SUBMIT-023 covers it.
+
+## Malformed and oversized requests
+
+**Asked:** What does the system return for a request the page would not send (ES-04)?
+
+**Findings:** The JSON body parser refuses a body over 100 KB with 413 and invalid JSON with 400 by default, and its error object holds the body ([body-parser](https://github.com/expressjs/body-parser)).
+
+**Decision/Action:** 413 for a body over 100 KB, 400 for anything else malformed, both with an empty response body. Nothing is saved and no request content is logged. EMAIL-REJECT-011 covers it.
+
+## What a failure log entry holds
+
+**Asked:** Which fields are safe and enough (ES-06)?
+
+**Findings:** Step and error code tell a failed check from a failed save. Recording failures that only the page sees would need a new reporting request, which can fail in the same way.
+
+**Decision/Action:** Time, step, error code and a random request ID only. Failures seen only by the page are deliberately not recorded. EMAIL-SUBMIT-016 covers it.
+
+## Exact whitespace and case comparison
+
+**Asked:** Which characters count as whitespace, and how is case ignored (ES-07)?
+
+**Findings:** `trim()` and `\s` use the same set, which includes U+FEFF but not U+200B ([ECMAScript](https://tc39.es/ecma262/multipage/text-processing.html); confirmed by running Node.js 20). `toLowerCase()` does not depend on the locale.
+
+**Decision/Action:** JavaScript's standard whitespace and `toLowerCase()`. No Unicode normalisation and no handling of zero-width or look-alike characters, so two addresses that look the same can be saved as two records.
+
+## The field is read-only while a submission waits
+
+**Asked:** How is the field locked (ES-08, and ES-06 in the second review)?
+
+**Findings:** A disabled field cannot have the focus; a read-only field can ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly)).
+
+**Decision/Action:** Read-only, so the visitor can correct the entry and press the keyboard Enter key again without clicking. EMAIL-SUBMIT-024 covers it.

@@ -1,7 +1,7 @@
 ---
 bounded_context: email-submission
 classification: Generic
-lifecycle: SPEC_REVIEWED
+lifecycle: REFINING
 last_updated: 2026-12-23
 ---
 
@@ -9,7 +9,7 @@ last_updated: 2026-12-23
 
 ## Current State
 
-**Lifecycle:** `SPEC_REVIEWED`
+**Lifecycle:** `REFINING`
 
 **Evidence:**
 
@@ -19,12 +19,13 @@ last_updated: 2026-12-23
 - Spec updated to the approved PRD v1.3.0 (commit 4ea4123; tech lead approval b32e24d; client approval 8c661b0): G1, G2, OI-1 and OI-2 resolved, and the two notes in `tech-lead-review-v1.3.0.md` folded in
 - Business rules approved by Farooq Asif (PM) and the finished specification approved by Badar (Tech lead) on 2026-12-23
 - Spec-only review PASS, 0 blocking findings: `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md`
+- Reopened on 2026-12-23. Fixes for the review findings are drafted in the four specification files. The approvals above cover the text before these fixes
 
 **Blockers:**
 
-- None
+- `REFINED` waits for Farooq (PM) to answer OI-3 to OI-6 and for Badar (Tech lead) to approve the updated specification (`GATE-REF-APPROVAL`)
 
-**Recommended next skill:** `bc-refinement`, to settle the review findings before implementation
+**Recommended next skill:** `bc-refinement`, to finish settling the review findings before implementation
 
 ## Transition History
 
@@ -34,6 +35,7 @@ last_updated: 2026-12-23
 | 2026-12-23 | DISCOVERED | REFINING | Refinement session started | `bc-refinement` session |
 | 2026-12-23 | REFINING | REFINED | Finished specification approved by Badar (Tech lead); business rules approved by Farooq Asif (PM) in `decisions.md` | `bc-refinement` session |
 | 2026-12-23 | REFINED | SPEC_REVIEWED | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md` approved by Badar (Tech lead) | `bc-review` session |
+| 2026-12-23 | SPEC_REVIEWED | REFINING | Reopened to settle the spec review findings, as Badar (Tech lead) agreed in the main pipeline session | `bc-refinement` session |
 
 ## Gate Evidence
 
@@ -50,6 +52,7 @@ Write gate rows before changing `lifecycle:`.
 | REFINING -> REFINED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 | REFINED -> SPEC_REVIEWED | GATE-SREV-REPORT | H | PASS | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md`, `blocking_findings: 0`. Asked in the main pipeline session: "As tech lead, do you approve the spec review report (PASS, 0 blocking findings)"; reply: "yes". `team.mjs check --role tech-lead` passed as badarmaqsood | Badar (Tech lead) | 2026-12-23 |
 | REFINED -> SPEC_REVIEWED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
+| SPEC_REVIEWED -> REFINING | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 
 ## Open Items
 
@@ -59,3 +62,7 @@ Write gate rows before changing `lifecycle:`.
 | G2 | Whether "spaces" in REQ-06 and REQ-19 includes tabs and other whitespace | Badar (Tech lead) | Resolved 2026-12-23: tabs and other whitespace count as spaces. Farooq (PM) confirmed it; PRD v1.3.0 REQ-06 and REQ-19 (commit 4ea4123); spec BR-21, EMAIL-SUBMIT-017, EMAIL-REJECT-004 |
 | OI-1 | What a press does while an earlier submission is still waiting (narrows REQ-04 and REQ-05) | Farooq (PM) | Resolved 2026-12-23: further presses do nothing and the field is locked until a message shows. Farooq (PM) confirmed it; PRD v1.3.0 REQ-28 (commit 4ea4123); spec BR-20, EMAIL-SUBMIT-013 |
 | OI-2 | Defaults in the draft spec that are not in the PRD: the error shows at once when the connection fails; the previous message disappears when a new submission starts; logs never contain the email address; a dot at the start or end of the domain is invalid (reading of REQ-19) | Farooq (PM) | Resolved 2026-12-23: Farooq (PM) confirmed all four. PRD v1.3.0 (commit 4ea4123): connection failure REQ-29 (BR-22, EMAIL-SUBMIT-010, EMAIL-SUBMIT-019); previous message REQ-30 (BR-23, EMAIL-SUBMIT-014); logs REQ-31 (BR-17, EMAIL-SUBMIT-016, EMAIL-SUBMIT-018); domain dot REQ-19 (BR-07, EMAIL-REJECT-002). Badar approved PRD v1.3.0 (commit b32e24d) |
+| OI-3 | BR-13 says no record is saved when the save fails, but a save can succeed while the database's reply is lost (spec review ES-02) | Farooq (PM) | Open: proposed in the draft update; waits for Farooq to confirm it. No requirement changes; PRD rules row 6 says "No" under Saves, so it is either corrected or accepted as a gap, as was done for row 10 |
+| OI-4 | Take the page offline before the test data is deleted at the end of the POC (REQ-23, spec review ES-10) | Farooq (PM) | Open: proposed in the draft update; waits for Farooq to confirm it. Needs a PRD change to REQ-23 |
+| OI-5 | Accepted risk: anyone with the link can find out whether an address was submitted (REQ-09, REQ-16, spec review ES-11) | Farooq (PM) | Open: proposed in the draft update; waits for Farooq to confirm it. No PRD change |
+| OI-6 | An entry over 100 KB gets the error message even if it is empty or invalid, which differs from REQ-07 and REQ-08 in this extreme case (spec review ES-04) | Farooq (PM) | Open: proposed in the draft update; waits for Farooq to confirm it. No PRD change if accepted as a technical limit |
