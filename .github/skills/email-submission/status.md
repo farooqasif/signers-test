@@ -1,7 +1,7 @@
 ---
 bounded_context: email-submission
 classification: Generic
-lifecycle: REFINING
+lifecycle: REFINED
 last_updated: 2026-12-23
 ---
 
@@ -9,20 +9,21 @@ last_updated: 2026-12-23
 
 ## Current State
 
-**Lifecycle:** `REFINING`
+**Lifecycle:** `REFINED`
 
 **Evidence:**
 
 - Confirmed in `docs/domain-map.md`
-- Draft `SKILL.md`, `domain-model.md`, `bdd-scenarios.md` and `decisions.md` written after Badar (Tech lead) accepted the refinement plan on 2026-12-23; the drafts are not approved
+- `SKILL.md`, `domain-model.md`, `bdd-scenarios.md` and `decisions.md` written after Badar (Tech lead) accepted the refinement plan on 2026-12-23
 - Refinement started from the approved PRD v1.2.0 (commit 6674a52)
 - Spec updated to the approved PRD v1.3.0 (commit 4ea4123; tech lead approval b32e24d; client approval 8c661b0): G1, G2, OI-1 and OI-2 resolved, and the two notes in `tech-lead-review-v1.3.0.md` folded in
+- Business rules approved by Farooq Asif (PM) and the finished specification approved by Badar (Tech lead) on 2026-12-23
 
 **Blockers:**
 
-- `REFINED` waits for Farooq (PM) to approve the business rules in the updated draft (checked with `node tools/pipeline/team.mjs check --role pm`) and for Badar (Tech lead) to approve the finished specification (`GATE-REF-APPROVAL`)
+- None
 
-**Recommended next skill:** `bc-refinement`
+**Recommended next skill:** `bc-review` (spec-only)
 
 ## Transition History
 
@@ -30,6 +31,7 @@ last_updated: 2026-12-23
 |---|---|---|---|---|
 | 2026-12-23 | - | DISCOVERED | Confirmed domain exploration | `domain-exploration` session |
 | 2026-12-23 | DISCOVERED | REFINING | Refinement session started | `bc-refinement` session |
+| 2026-12-23 | REFINING | REFINED | Finished specification approved by Badar (Tech lead); business rules approved by Farooq Asif (PM) in `decisions.md` | `bc-refinement` session |
 
 ## Gate Evidence
 
@@ -41,6 +43,9 @@ Write gate rows before changing `lifecycle:`.
 | - -> DISCOVERED | GATE-DISC-BOUNDARY | H | PASS | `email-submission` row in `docs/domain-map.md`; no relationships, as stated in `docs/context-map.md`. Reply to the final report, relayed by the main pipeline session: "yes, I confirm it as final, write the maps" | Badar (Tech lead) | 2026-12-23 |
 | - -> DISCOVERED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 | DISCOVERED -> REFINING | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
+| REFINING -> REFINED | GATE-REF-SPEC | D | PASS | `npm run verify:spec -- --bc email-submission`: verify-spec OK (refinement), exit 0 | - | 2026-12-23 |
+| REFINING -> REFINED | GATE-REF-APPROVAL | H | PASS | Approved files: `.github/skills/email-submission/SKILL.md`, `.github/skills/email-submission/domain-model.md`, `.github/skills/email-submission/bdd-scenarios.md`, `.github/skills/email-submission/decisions.md`, as of commit 94656b2; only outdated draft and waiting notes were removed afterwards. Asked in the main pipeline session: "As tech lead, do you approve these four files as the finished spec for Email Submission"; reply: "yes approved". `team.mjs check --role tech-lead` passed as badarmaqsood | Badar (Tech lead) | 2026-12-23 |
+| REFINING -> REFINED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 
 ## Open Items
 

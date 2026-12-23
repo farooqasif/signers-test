@@ -1,6 +1,6 @@
 # Email Submission Domain Model
 
-**Draft.** Not approved. Every rule traces to the approved PRD v1.3.0.
+Every rule traces to the approved PRD v1.3.0.
 
 ## SubmissionRecord (Aggregate Root)
 

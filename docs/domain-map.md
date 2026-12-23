@@ -67,7 +67,7 @@ ID merely because a display name changes.
 
 | BC ID | Bounded context | Domain/Subdomain | Classification | Boundary role | Owns | Does not own | Local status | Source artifacts |
 |---|---|---|---|---|---|---|---|---|
-| `email-submission` | Email Submission | Email Collection | GENERIC | PRIMARY | Trimming of the entry; Format rule; One record per address ignoring case; Submission record; Result of each submission; Page messages; 2-second limit | Room booking; Visitor identity; Mailbox checks; Sending emails; Declaring the POC ended (PM) | `.github/skills/email-submission/status.md` | `.github/skills/email-submission/SKILL.md`; `.github/skills/email-submission/domain-model.md` (drafts, not approved) |
+| `email-submission` | Email Submission | Email Collection | GENERIC | PRIMARY | Trimming of the entry; Format rule; One record per address ignoring case; Submission record; Result of each submission; Page messages; 2-second limit | Room booking; Visitor identity; Mailbox checks; Sending emails; Declaring the POC ended (PM) | `.github/skills/email-submission/status.md` | `.github/skills/email-submission/SKILL.md`; `.github/skills/email-submission/domain-model.md` |
 
 ## Business Capabilities
 

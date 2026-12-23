@@ -1,13 +1,10 @@
 # Email Submission Decisions
 
 Concluded decisions only. Badar (Tech lead) accepted these on 2026-12-23 as part
-of the refinement plan. That is not approval of the finished specification.
-Three were not spelled out to Badar at the time and wait for the spec review:
-"Only the system checks entries", "No domain events and no external
-integrations" and "Deleting test data has no scenario".
-"A duplicate save raises no database error" and "A dropped connection may
-still have saved the address" come from Badar's review of PRD v1.3.0; their
-wording here also waits for the spec review.
+of the refinement plan, except "A duplicate save raises no database error" and
+"A dropped connection may still have saved the address", which come from Badar's
+review of PRD v1.3.0. Badar approved the finished specification, including this
+file, on 2026-12-23 (`GATE-REF-APPROVAL` in `status.md`).
 The business rules that were Open Items G1, G2, OI-1 and OI-2 were confirmed
 by Farooq (PM) on 2026-12-23 and are in the approved PRD v1.3.0 (REQ-06,
 REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
@@ -98,4 +95,4 @@ REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
 
 **Findings:** `SKILL.md` at commit 4487185 lists BR-01 to BR-23, each traced to PRD v1.3.0. EMAIL-SUBMIT-018 and EMAIL-SUBMIT-019 were added for BR-17 and BR-18.
 
-**Decision/Action:** Farooq Asif (PM) approved BR-01 to BR-23 and scenarios EMAIL-SUBMIT-018 and EMAIL-SUBMIT-019 on 2026-12-23, in the main pipeline session ("yes, I approve"; `team.mjs check --role pm` passed as farooqasif). This is not `GATE-REF-APPROVAL`, which waits on Badar (Tech lead).
+**Decision/Action:** Farooq Asif (PM) approved BR-01 to BR-23 and scenarios EMAIL-SUBMIT-018 and EMAIL-SUBMIT-019 on 2026-12-23, in the main pipeline session ("yes, I approve"; `team.mjs check --role pm` passed as farooqasif). This is not `GATE-REF-APPROVAL`, which Badar (Tech lead) signs separately in `status.md`.

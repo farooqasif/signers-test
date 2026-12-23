@@ -11,10 +11,8 @@ description: >
 
 # Email Submission — Bounded Context
 
-**Draft.** Not approved. Every rule now traces to the approved PRD v1.3.0.
-The specification waits for Farooq (PM) to approve its business rules and for
-Badar (Tech lead) to approve the finished specification. The IDs `G1`, `G2`,
-`OI-1` and `OI-2` refer to resolved Open Items in `status.md`.
+Every rule traces to the approved PRD v1.3.0. Approvals are recorded in
+`status.md` and `decisions.md`.
 
 ## Purpose
 
