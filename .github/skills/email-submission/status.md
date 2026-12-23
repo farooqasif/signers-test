@@ -1,7 +1,7 @@
 ---
 bounded_context: email-submission
 classification: Generic
-lifecycle: IMPLEMENTING
+lifecycle: IMPLEMENTED
 last_updated: 2026-12-23
 ---
 
@@ -9,7 +9,7 @@ last_updated: 2026-12-23
 
 ## Current State
 
-**Lifecycle:** `IMPLEMENTING`
+**Lifecycle:** `IMPLEMENTED`
 
 **Evidence:**
 
@@ -24,12 +24,13 @@ last_updated: 2026-12-23
 - Changed business rules approved by Farooq Asif (PM) and the updated specification approved by Badar (Tech lead) on 2026-12-23
 - Second spec-only review PASS, 0 blocking findings: `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md`; `decisions.md` says how its findings are handled
 - Build plan approved by Badar (Tech lead) on 2026-12-23; Goal 3 declined. Both are recorded in `decisions.md`
+- BDD sign-off: `docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md`, verified revision ab37e5c
 
 **Blockers:**
 
 - None
 
-**Recommended next skill:** `bc-implementation`, to finish the build and get the BDD sign-off
+**Recommended next skill:** `bc-review` (full)
 
 ## Transition History
 
@@ -43,6 +44,7 @@ last_updated: 2026-12-23
 | 2026-12-23 | REFINING | REFINED | Updated specification approved by Badar (Tech lead); changed business rules approved by Farooq Asif (PM) in `decisions.md` | `bc-refinement` session |
 | 2026-12-23 | REFINED | SPEC_REVIEWED | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md` approved by Badar (Tech lead) | `bc-review` session |
 | 2026-12-23 | SPEC_REVIEWED | IMPLEMENTING | Build plan approved by Badar (Tech lead); `decisions.md`, "Badar approves the build plan" | `bc-implementation` session |
+| 2026-12-23 | IMPLEMENTING | IMPLEMENTED | `docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md` signed by Badar (Tech lead) | `bc-implementation` session |
 
 ## Gate Evidence
 
@@ -67,6 +69,10 @@ Write gate rows before changing `lifecycle:`.
 | REFINED -> SPEC_REVIEWED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 | SPEC_REVIEWED -> IMPLEMENTING | GATE-IMPL-READY | D | PASS | `npm run verify:spec -- --bc email-submission --phase implementation`: verify-spec OK (implementation), exit 0 | - | 2026-12-23 |
 | SPEC_REVIEWED -> IMPLEMENTING | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
+| IMPLEMENTING -> IMPLEMENTED | GATE-IMPL-BDD | D | PASS | `npm run verify:bdd` at commit ab37e5c: 37 of 37 scenarios covered, exit 0 | - | 2026-12-23 |
+| IMPLEMENTING -> IMPLEMENTED | GATE-IMPL-SIGNOFF | H | PASS | `docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md`; verified revision ab37e5c | Badar (Tech lead) | 2026-12-23 |
+| IMPLEMENTING -> IMPLEMENTED | GATE-IMPL-PROPS | H | PASS | Goal 3 declined: `.github/skills/email-submission/decisions.md`, "Goal 3 is declined for the first build" | Badar (Tech lead) | 2026-12-23 |
+| IMPLEMENTING -> IMPLEMENTED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 
 ## Open Items
 

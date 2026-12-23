@@ -20,7 +20,7 @@
       "domainId": "email-collection",
       "classification": "GENERIC",
       "role": "PRIMARY",
-      "lifecycle": "IMPLEMENTING",
+      "lifecycle": "IMPLEMENTED",
       "purpose": "Let a visitor enter an email address on one page, submit it, and have it saved reliably. This context owns the checks on the entry, the submission record and the message the visitor sees. It exists to prove this basic flow only.",
       "owns": ["Trimming of the entry", "Format rule", "One record per address ignoring case", "Submission record", "Result of each submission", "Page messages", "2-second limit"],
       "doesNotOwn": ["Room booking", "Visitor identity", "Mailbox checks", "Sending emails", "Declaring the POC ended (PM)"],
@@ -71,7 +71,7 @@
         }
       ],
       "acls": [],
-      "nextSkill": "bc-implementation, to finish the build and get the BDD sign-off",
+      "nextSkill": "bc-review (full)",
       "blockers": [],
       "transitions": [
         {
@@ -128,6 +128,13 @@
           "from": "SPEC_REVIEWED",
           "to": "IMPLEMENTING",
           "evidence": "Build plan approved by Badar (Tech lead); `decisions.md`, \"Badar approves the build plan\"",
+          "actor": "`bc-implementation` session"
+        },
+        {
+          "date": "2026-12-23",
+          "from": "IMPLEMENTING",
+          "to": "IMPLEMENTED",
+          "evidence": "`docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md` signed by Badar (Tech lead)",
           "actor": "`bc-implementation` session"
         }
       ],
@@ -275,6 +282,42 @@
           "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
           "signedBy": null,
           "date": "2026-12-23"
+        },
+        {
+          "transition": "IMPLEMENTING -> IMPLEMENTED",
+          "gate": "GATE-IMPL-BDD",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run verify:bdd` at commit ab37e5c: 37 of 37 scenarios covered, exit 0",
+          "signedBy": null,
+          "date": "2026-12-23"
+        },
+        {
+          "transition": "IMPLEMENTING -> IMPLEMENTED",
+          "gate": "GATE-IMPL-SIGNOFF",
+          "kind": "H",
+          "result": "PASS",
+          "evidence": "`docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md`; verified revision ab37e5c",
+          "signedBy": "Badar (Tech lead)",
+          "date": "2026-12-23"
+        },
+        {
+          "transition": "IMPLEMENTING -> IMPLEMENTED",
+          "gate": "GATE-IMPL-PROPS",
+          "kind": "H",
+          "result": "PASS",
+          "evidence": "Goal 3 declined: `.github/skills/email-submission/decisions.md`, \"Goal 3 is declined for the first build\"",
+          "signedBy": "Badar (Tech lead)",
+          "date": "2026-12-23"
+        },
+        {
+          "transition": "IMPLEMENTING -> IMPLEMENTED",
+          "gate": "GATE-PROJ-SYNC",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
+          "signedBy": null,
+          "date": "2026-12-23"
         }
       ],
       "openItems": [
@@ -328,11 +371,18 @@
         }
       ],
       "gateStatus": {
-        "transition": "SPEC_REVIEWED -> IMPLEMENTING",
+        "transition": "IMPLEMENTING -> IMPLEMENTED",
         "required": [
           {
-            "gate": "GATE-IMPL-READY",
+            "gate": "GATE-IMPL-BDD",
             "kind": "D",
+            "result": "PASS",
+            "date": "2026-12-23",
+            "satisfied": true
+          },
+          {
+            "gate": "GATE-IMPL-SIGNOFF",
+            "kind": "H",
             "result": "PASS",
             "date": "2026-12-23",
             "satisfied": true
@@ -345,9 +395,17 @@
             "satisfied": true
           }
         ],
-        "optional": [],
-        "satisfied": 2,
-        "total": 2,
+        "optional": [
+          {
+            "gate": "GATE-IMPL-PROPS",
+            "kind": "H",
+            "result": "PASS",
+            "date": "2026-12-23",
+            "satisfied": true
+          }
+        ],
+        "satisfied": 3,
+        "total": 3,
         "valid": true
       },
       "stats": {
@@ -373,6 +431,12 @@
           "file": "docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md",
           "date": "2026-12-23",
           "outcome": "PASS"
+        },
+        {
+          "kind": "bdd",
+          "file": "docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md",
+          "date": "2026-12-23",
+          "status": "SIGNED_OFF"
         }
       ],
       "sources": {
@@ -401,7 +465,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 75,
+          "line": 81,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: a late result is ignored. Farooq (PM) confirmed it; PRD v1.3.0 REQ-27 (commit 4ea4123); spec BR-19, EMAIL-SUBMIT-011"
@@ -423,7 +487,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 76,
+          "line": 82,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: tabs and other whitespace count as spaces. Farooq (PM) confirmed it; PRD v1.3.0 REQ-06 and REQ-19 (commit 4ea4123); spec BR-21, EMAIL-SUBMIT-017, EMAIL-REJECT-004"
