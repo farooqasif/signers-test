@@ -214,3 +214,11 @@ answers are the last four entries below.
 **Findings:** The 100 KB request limit is described in "Malformed and oversized requests" above. No real email address comes near it.
 
 **Decision/Action:** Farooq Asif (PM) accepted the 100 KB technical limit on 2026-12-23, in the main pipeline session (`team.mjs check --role pm` passed as farooqasif). No PRD change. BR-24 and EMAIL-REJECT-012 cover it.
+
+## PM approval of the business rules changed by the spec review fixes
+
+**Asked:** Does the PM approve the business rules changed since his approval at commit 94656b2?
+
+**Findings:** `SKILL.md` at commit 28a8b15 rewords BR-13, BR-16, BR-17, BR-19, BR-20 and BR-21, and adds BR-24, BR-25 and BR-26. It also states HTTPS with no rate limit, and a check of the database log settings before the first real address.
+
+**Decision/Action:** Farooq Asif (PM) approved BR-13, BR-16, BR-17, BR-19, BR-20, BR-21 and BR-24 to BR-26 as of commit 28a8b15 on 2026-12-23, in the main pipeline session ("yes"; `team.mjs check --role pm` passed as farooqasif). This is not `GATE-REF-APPROVAL`, which waits on Badar (Tech lead).

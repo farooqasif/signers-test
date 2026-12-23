@@ -24,7 +24,7 @@ last_updated: 2026-12-23
 
 **Blockers:**
 
-- `REFINED` waits for Farooq (PM) to approve the business rules changed since his approval at commit 94656b2 (BR-13, BR-16, BR-17, BR-19, BR-20, BR-21, new BR-24 to BR-26) and for Badar (Tech lead) to approve the updated specification (`GATE-REF-APPROVAL`)
+- `REFINED` waits for Badar (Tech lead) to approve the updated specification (`GATE-REF-APPROVAL`). Farooq Asif (PM) approved the changed business rules (BR-13, BR-16, BR-17, BR-19 to BR-21, BR-24 to BR-26) on 2026-12-23, recorded in `decisions.md`
 
 **Recommended next skill:** `bc-refinement`, to finish settling the review findings before implementation
 
