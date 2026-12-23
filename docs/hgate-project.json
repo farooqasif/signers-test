@@ -20,7 +20,7 @@
       "domainId": "email-collection",
       "classification": "GENERIC",
       "role": "PRIMARY",
-      "lifecycle": "SPEC_REVIEWED",
+      "lifecycle": "IMPLEMENTING",
       "purpose": "Let a visitor enter an email address on one page, submit it, and have it saved reliably. This context owns the checks on the entry, the submission record and the message the visitor sees. It exists to prove this basic flow only.",
       "owns": ["Trimming of the entry", "Format rule", "One record per address ignoring case", "Submission record", "Result of each submission", "Page messages", "2-second limit"],
       "doesNotOwn": ["Room booking", "Visitor identity", "Mailbox checks", "Sending emails", "Declaring the POC ended (PM)"],
@@ -52,6 +52,12 @@
           "contract": "now(): Date"
         },
         {
+          "name": "FailureLog",
+          "direction": "OUTBOUND",
+          "purpose": "Write one entry for a failure the system sees",
+          "contract": "`record(entry: FailureLogEntry): void`; the entry holds only the four fields listed in Failure Log"
+        },
+        {
           "name": "SubmissionRecordRepository",
           "direction": "OUTBOUND",
           "purpose": "Look up and save submission records in this context's own table",
@@ -65,7 +71,7 @@
         }
       ],
       "acls": [],
-      "nextSkill": "bc-implementation, once the published stories match the 37 scenarios",
+      "nextSkill": "bc-implementation, to finish the build and get the BDD sign-off",
       "blockers": [],
       "transitions": [
         {
@@ -116,6 +122,13 @@
           "to": "SPEC_REVIEWED",
           "evidence": "`docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md` approved by Badar (Tech lead)",
           "actor": "`bc-review` session"
+        },
+        {
+          "date": "2026-12-23",
+          "from": "SPEC_REVIEWED",
+          "to": "IMPLEMENTING",
+          "evidence": "Build plan approved by Badar (Tech lead); `decisions.md`, \"Badar approves the build plan\"",
+          "actor": "`bc-implementation` session"
         }
       ],
       "gates": [
@@ -244,6 +257,24 @@
           "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
           "signedBy": null,
           "date": "2026-12-23"
+        },
+        {
+          "transition": "SPEC_REVIEWED -> IMPLEMENTING",
+          "gate": "GATE-IMPL-READY",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run verify:spec -- --bc email-submission --phase implementation`: verify-spec OK (implementation), exit 0",
+          "signedBy": null,
+          "date": "2026-12-23"
+        },
+        {
+          "transition": "SPEC_REVIEWED -> IMPLEMENTING",
+          "gate": "GATE-PROJ-SYNC",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
+          "signedBy": null,
+          "date": "2026-12-23"
         }
       ],
       "openItems": [
@@ -297,11 +328,11 @@
         }
       ],
       "gateStatus": {
-        "transition": "REFINED -> SPEC_REVIEWED",
+        "transition": "SPEC_REVIEWED -> IMPLEMENTING",
         "required": [
           {
-            "gate": "GATE-SREV-REPORT",
-            "kind": "H",
+            "gate": "GATE-IMPL-READY",
+            "kind": "D",
             "result": "PASS",
             "date": "2026-12-23",
             "satisfied": true
@@ -323,10 +354,10 @@
         "rules": 26,
         "features": 2,
         "scenarios": 37,
-        "decisions": 26,
+        "decisions": 29,
         "properties": 0,
         "acls": 0,
-        "ports": 3,
+        "ports": 4,
         "openItems": 0,
         "openGaps": 0
       },
@@ -370,7 +401,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 71,
+          "line": 75,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: a late result is ignored. Farooq (PM) confirmed it; PRD v1.3.0 REQ-27 (commit 4ea4123); spec BR-19, EMAIL-SUBMIT-011"
@@ -392,7 +423,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 72,
+          "line": 76,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: tabs and other whitespace count as spaces. Farooq (PM) confirmed it; PRD v1.3.0 REQ-06 and REQ-19 (commit 4ea4123); spec BR-21, EMAIL-SUBMIT-017, EMAIL-REJECT-004"

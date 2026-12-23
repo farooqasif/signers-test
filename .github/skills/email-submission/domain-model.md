@@ -69,6 +69,7 @@ Not whitespace, so kept as part of the address: U+0085, U+180E, U+200B
 | `SubmitEntry` | INBOUND | Check one entry, save it if it is new, and return the result | `submit(entry: string): Promise<SubmissionResult>`; exposed as `POST /submissions` (see HTTP Contract) |
 | `SubmissionRecordRepository` | OUTBOUND | Look up and save submission records in this context's own table | `exists(address: EmailAddress): Promise<boolean>` and `saveIfNew(record: SubmissionRecord): Promise<'SAVED' or 'ALREADY_STORED'>`; `saveIfNew` returns `ALREADY_STORED` for an existing comparison key without raising a database error; both reject when the database refuses, fails, or does not answer within its time limit. A rejected `saveIfNew` does not prove that nothing was saved |
 | `Clock` | OUTBOUND | Give the server date and time in UTC | `now(): Date` |
+| `FailureLog` | OUTBOUND | Write one entry for a failure the system sees | `record(entry: FailureLogEntry): void`; the entry holds only the four fields listed in Failure Log |
 
 ### HTTP Contract
 

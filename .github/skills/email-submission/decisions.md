@@ -240,3 +240,35 @@ answers are the last four entries below.
 - **ES2-06:** page scenarios run automatically in one real browser. The check in the six listed browsers stays manual.
 - **ES2-07:** the pass test runs on a separate test database. Badar (Tech lead) checks the PostgreSQL log settings before the first real address, and the result is recorded in this repository.
 - **ES2-08:** in the entries above, "second review" and the ES-11 cited for PRD rules row 10 mean the unsigned draft review from the PM's session, kept only in Git (commit 022ce2b, `docs/review-drafts/email-submission/2026-12-23-spec-only-DRAFT.md`).
+
+## Badar approves the build plan
+
+**Asked:** Does the tech lead approve the implementation plan (`docs/review-drafts/email-submission/2026-12-23-implementation-plan-DRAFT.md`, commit 0efa789)?
+
+**Findings:** `bc-implementation` wrote the plan in the PM's session, where the tech lead could not sign. It left N1 (module layout), N3 (test tools) and N5 (Goal 3) open.
+
+**Decision/Action:** Badar (Tech lead) approved it on 2026-12-23 in the main pipeline session ("yes"; `team.mjs check --role tech-lead` passed as badarmaqsood), with these points. The draft is deleted; Git keeps it at commit 0efa789.
+
+- Every scenario whose steps say what the page shows or what stays in the field also gets a browser test of those steps. A scenario tag sits only on tests that exercise that scenario.
+- The tests that look for addresses in logs also read the browser console.
+- N1 (ES2-05): the module layout in `SKILL.md` and the ports table in `domain-model.md` are updated during the build. No business rule or scenario changes.
+- N3: `embedded-postgres` and Playwright are added for tests only.
+
+## Goal 3 is declined for the first build
+
+**Asked:** Does this implementation get optional Goal 3 business-logic verification?
+
+**Findings:** The scenarios already cover this small set of rules.
+
+**Decision/Action:** Badar (Tech lead) declined it on 2026-12-23, together with the build plan. The scope is the first implementation of BR-01 to BR-26. There is no `properties.md` and no property sign-off record.
+
+## Dependency versions for Node 20.17.0
+
+**Asked:** Which versions run on the team's Node 20.17.0?
+
+**Findings:** Checked on 2026-12-23.
+
+- NestJS 12 is ESM only. A CommonJS project needs Node 20.19 or later to run it, and Node 24.9 or later to test it with Jest ([migration guide](https://docs.nestjs.com/migration-guide)).
+- Playwright's documentation lists Node 20 up to version 1.60 and no longer from 1.61.
+
+**Decision/Action:** NestJS 11 and Playwright 1.60. Revisit them when Node is upgraded.

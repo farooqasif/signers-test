@@ -41,22 +41,30 @@ src/email-submission/
     ports/
       submission-record.repository.ts      # SubmissionRecordRepository port
       clock.ts                             # Clock port
+      failure-log.ts                       # FailureLog port
   application/
     submit-entry.use-case.ts               # SubmitEntry port and its interface
     submit-entry.service.ts                # Runs the checks in order and returns one result
+    request-id.ts                          # Makes the random request ID for a failure entry
   infrastructure/
     persistence/
+      sequelize.config.ts                  # Connection options: no query logging, 2-second limits
       submission-record.model.ts           # Sequelize model, public schema
       sequelize-submission-record.repository.ts # Implements SubmissionRecordRepository
+      migrate.ts                           # Runs the migrations
       migrations/
         create-submission-records.ts       # Creates the table
     system-clock.ts                        # Implements Clock
+    stdout-failure-log.ts                  # Implements FailureLog
   presentation/
     submission.controller.ts               # Receives an entry, returns the result
+    json-body.middleware.ts                # Reads the JSON body, limited to 100 KB
+    request-exception.filter.ts            # Answers errors with an empty body, logs refused requests
     page.controller.ts                     # Serves the page
     page/
       index.html                           # Heading, field, Enter button, message area
-      page.ts                              # Submits the entry, applies the 2-second limit, shows the message
+      page-controller.ts                   # Page states, the 2-second limit, which message to show
+      page.ts                              # Connects page-controller.ts to the HTML
 ```
 
 ## Key Aggregates

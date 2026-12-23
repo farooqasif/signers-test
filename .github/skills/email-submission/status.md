@@ -1,7 +1,7 @@
 ---
 bounded_context: email-submission
 classification: Generic
-lifecycle: SPEC_REVIEWED
+lifecycle: IMPLEMENTING
 last_updated: 2026-12-23
 ---
 
@@ -9,7 +9,7 @@ last_updated: 2026-12-23
 
 ## Current State
 
-**Lifecycle:** `SPEC_REVIEWED`
+**Lifecycle:** `IMPLEMENTING`
 
 **Evidence:**
 
@@ -23,12 +23,13 @@ last_updated: 2026-12-23
 - Farooq Asif (PM) answered OI-3 to OI-6 on 2026-12-23 in the main pipeline session (`team.mjs check --role pm` passed as farooqasif); the answers are folded into the specification and recorded in `decisions.md`
 - Changed business rules approved by Farooq Asif (PM) and the updated specification approved by Badar (Tech lead) on 2026-12-23
 - Second spec-only review PASS, 0 blocking findings: `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md`; `decisions.md` says how its findings are handled
+- Build plan approved by Badar (Tech lead) on 2026-12-23; Goal 3 declined. Both are recorded in `decisions.md`
 
 **Blockers:**
 
 - None
 
-**Recommended next skill:** `bc-implementation`, once the published stories match the 37 scenarios
+**Recommended next skill:** `bc-implementation`, to finish the build and get the BDD sign-off
 
 ## Transition History
 
@@ -41,6 +42,7 @@ last_updated: 2026-12-23
 | 2026-12-23 | SPEC_REVIEWED | REFINING | Reopened to settle the spec review findings, as Badar (Tech lead) agreed in the main pipeline session | `bc-refinement` session |
 | 2026-12-23 | REFINING | REFINED | Updated specification approved by Badar (Tech lead); changed business rules approved by Farooq Asif (PM) in `decisions.md` | `bc-refinement` session |
 | 2026-12-23 | REFINED | SPEC_REVIEWED | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md` approved by Badar (Tech lead) | `bc-review` session |
+| 2026-12-23 | SPEC_REVIEWED | IMPLEMENTING | Build plan approved by Badar (Tech lead); `decisions.md`, "Badar approves the build plan" | `bc-implementation` session |
 
 ## Gate Evidence
 
@@ -63,6 +65,8 @@ Write gate rows before changing `lifecycle:`.
 | REFINING -> REFINED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 | REFINED -> SPEC_REVIEWED | GATE-SREV-REPORT | H | PASS | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md`, `blocking_findings: 0`. Asked in the main pipeline session: "As tech lead, do you approve the repeat review report (PASS, 0 blocking findings) and this plan for the eight findings"; reply: "yes approve both and push". `team.mjs check --role tech-lead` passed as badarmaqsood | Badar (Tech lead) | 2026-12-23 |
 | REFINED -> SPEC_REVIEWED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
+| SPEC_REVIEWED -> IMPLEMENTING | GATE-IMPL-READY | D | PASS | `npm run verify:spec -- --bc email-submission --phase implementation`: verify-spec OK (implementation), exit 0 | - | 2026-12-23 |
+| SPEC_REVIEWED -> IMPLEMENTING | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 
 ## Open Items
 
