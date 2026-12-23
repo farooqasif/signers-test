@@ -1,6 +1,6 @@
 # Email Submission Domain Model
 
-**Draft update, not approved.** Fixes from the spec review of 2026-12-23. Farooq (PM) answered OI-3 to OI-6 on 2026-12-23 (see `status.md` and `decisions.md`). The changed business rules wait for Farooq's approval, and the updated specification waits for Badar (Tech lead) to approve it.
+Rules trace to the approved PRD v1.3.0 or to the spec review of 2026-12-23; see `SKILL.md`.
 
 ## SubmissionRecord (Aggregate Root)
 

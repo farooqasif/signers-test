@@ -1,7 +1,5 @@
 # Email Submission BDD Scenarios
 
-**Draft update, not approved.** Fixes from the spec review of 2026-12-23.
-
 ## Conventions
 
 - Every scenario has one repository-unique tag, `@scenario:<BC>-<CAPABILITY>-<nnn>`. Tests reference it as `[BDD:<scenario-id>]`.

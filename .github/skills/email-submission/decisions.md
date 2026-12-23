@@ -1,8 +1,9 @@
 # Email Submission Decisions
 
-**Draft update, not approved.** The entries after "Spec review fixes" and the
-change to "No length limit" were added after the approval below. Badar (Tech
-lead) accepted their direction on 2026-12-23, not their final wording.
+The entries after "Spec review fixes" and the change to "No length limit" were
+added after the first approval described below. Badar (Tech lead) approved them
+with the updated specification on 2026-12-23 (second `GATE-REF-APPROVAL` row in
+`status.md`).
 
 Concluded decisions only. Badar (Tech lead) accepted these on 2026-12-23 as part
 of the refinement plan, except "A duplicate save raises no database error" and
@@ -221,4 +222,4 @@ answers are the last four entries below.
 
 **Findings:** `SKILL.md` at commit 28a8b15 rewords BR-13, BR-16, BR-17, BR-19, BR-20 and BR-21, and adds BR-24, BR-25 and BR-26. It also states HTTPS with no rate limit, and a check of the database log settings before the first real address.
 
-**Decision/Action:** Farooq Asif (PM) approved BR-13, BR-16, BR-17, BR-19, BR-20, BR-21 and BR-24 to BR-26 as of commit 28a8b15 on 2026-12-23, in the main pipeline session ("yes"; `team.mjs check --role pm` passed as farooqasif). This is not `GATE-REF-APPROVAL`, which waits on Badar (Tech lead).
+**Decision/Action:** Farooq Asif (PM) approved BR-13, BR-16, BR-17, BR-19, BR-20, BR-21 and BR-24 to BR-26 as of commit 28a8b15 on 2026-12-23, in the main pipeline session ("yes"; `team.mjs check --role pm` passed as farooqasif). This is not `GATE-REF-APPROVAL`, which Badar (Tech lead) signs separately in `status.md`.

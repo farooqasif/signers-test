@@ -20,7 +20,7 @@
       "domainId": "email-collection",
       "classification": "GENERIC",
       "role": "PRIMARY",
-      "lifecycle": "REFINING",
+      "lifecycle": "REFINED",
       "purpose": "Let a visitor enter an email address on one page, submit it, and have it saved reliably. This context owns the checks on the entry, the submission record and the message the visitor sees. It exists to prove this basic flow only.",
       "owns": ["Trimming of the entry", "Format rule", "One record per address ignoring case", "Submission record", "Result of each submission", "Page messages", "2-second limit"],
       "doesNotOwn": ["Room booking", "Visitor identity", "Mailbox checks", "Sending emails", "Declaring the POC ended (PM)"],
@@ -65,8 +65,8 @@
         }
       ],
       "acls": [],
-      "nextSkill": "bc-refinement, to finish settling the review findings before implementation",
-      "blockers": ["`REFINED` waits for Badar (Tech lead) to approve the updated specification (`GATE-REF-APPROVAL`). Farooq Asif (PM) approved the changed business rules (BR-13, BR-16, BR-17, BR-19 to BR-21, BR-24 to BR-26) on 2026-12-23, recorded in `decisions.md`"],
+      "nextSkill": "bc-review (spec-only), to check the updated specification",
+      "blockers": [],
       "transitions": [
         {
           "date": "2026-12-23",
@@ -101,6 +101,13 @@
           "from": "SPEC_REVIEWED",
           "to": "REFINING",
           "evidence": "Reopened to settle the spec review findings, as Badar (Tech lead) agreed in the main pipeline session",
+          "actor": "`bc-refinement` session"
+        },
+        {
+          "date": "2026-12-23",
+          "from": "REFINING",
+          "to": "REFINED",
+          "evidence": "Updated specification approved by Badar (Tech lead); changed business rules approved by Farooq Asif (PM) in `decisions.md`",
           "actor": "`bc-refinement` session"
         }
       ],
@@ -185,6 +192,33 @@
           "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
           "signedBy": null,
           "date": "2026-12-23"
+        },
+        {
+          "transition": "REFINING -> REFINED",
+          "gate": "GATE-REF-SPEC",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run verify:spec -- --bc email-submission`: verify-spec OK (refinement), exit 0",
+          "signedBy": null,
+          "date": "2026-12-23"
+        },
+        {
+          "transition": "REFINING -> REFINED",
+          "gate": "GATE-REF-APPROVAL",
+          "kind": "H",
+          "result": "PASS",
+          "evidence": "Approved files: `.github/skills/email-submission/SKILL.md`, `.github/skills/email-submission/domain-model.md`, `.github/skills/email-submission/bdd-scenarios.md`, `.github/skills/email-submission/decisions.md`, as of commit b5a64ee; only outdated draft and waiting notes were removed afterwards. Asked in the main pipeline session: \"As tech lead, do you approve these four files as the updated spec for Email Submission\"; reply: \"yes approve and push\". `team.mjs check --role tech-lead` passed as badarmaqsood",
+          "signedBy": "Badar (Tech lead)",
+          "date": "2026-12-23"
+        },
+        {
+          "transition": "REFINING -> REFINED",
+          "gate": "GATE-PROJ-SYNC",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
+          "signedBy": null,
+          "date": "2026-12-23"
         }
       ],
       "openItems": [
@@ -238,8 +272,22 @@
         }
       ],
       "gateStatus": {
-        "transition": "SPEC_REVIEWED -> REFINING",
+        "transition": "REFINING -> REFINED",
         "required": [
+          {
+            "gate": "GATE-REF-SPEC",
+            "kind": "D",
+            "result": "PASS",
+            "date": "2026-12-23",
+            "satisfied": true
+          },
+          {
+            "gate": "GATE-REF-APPROVAL",
+            "kind": "H",
+            "result": "PASS",
+            "date": "2026-12-23",
+            "satisfied": true
+          },
           {
             "gate": "GATE-PROJ-SYNC",
             "kind": "D",
@@ -249,8 +297,8 @@
           }
         ],
         "optional": [],
-        "satisfied": 1,
-        "total": 1,
+        "satisfied": 3,
+        "total": 3,
         "valid": true
       },
       "stats": {
@@ -298,7 +346,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 62,
+          "line": 67,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: a late result is ignored. Farooq (PM) confirmed it; PRD v1.3.0 REQ-27 (commit 4ea4123); spec BR-19, EMAIL-SUBMIT-011"
@@ -320,7 +368,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 63,
+          "line": 68,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: tabs and other whitespace count as spaces. Farooq (PM) confirmed it; PRD v1.3.0 REQ-06 and REQ-19 (commit 4ea4123); spec BR-21, EMAIL-SUBMIT-017, EMAIL-REJECT-004"
