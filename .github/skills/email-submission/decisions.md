@@ -223,3 +223,20 @@ answers are the last four entries below.
 **Findings:** `SKILL.md` at commit 28a8b15 rewords BR-13, BR-16, BR-17, BR-19, BR-20 and BR-21, and adds BR-24, BR-25 and BR-26. It also states HTTPS with no rate limit, and a check of the database log settings before the first real address.
 
 **Decision/Action:** Farooq Asif (PM) approved BR-13, BR-16, BR-17, BR-19, BR-20, BR-21 and BR-24 to BR-26 as of commit 28a8b15 on 2026-12-23, in the main pipeline session ("yes"; `team.mjs check --role pm` passed as farooqasif). This is not `GATE-REF-APPROVAL`, which Badar (Tech lead) signs separately in `status.md`.
+
+## How the second spec review's findings are handled
+
+**Asked:** The second spec-only review (`docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md`) passed with eight non-blocking findings. Change the specification again, or settle them during implementation?
+
+**Findings:** None of them changes an approved business rule or scenario.
+
+**Decision/Action:** Badar (Tech lead) agreed on 2026-12-23 to settle them during implementation:
+
+- **ES2-01:** an error status, an unreadable answer or an unknown result shows the error message as soon as the answer is read. Each case gets a test.
+- **ES2-02:** accepted. If the page's script fails to load, nothing is sent and the visitor sees no message.
+- **ES2-03:** accepted. PostgreSQL cannot store a key above roughly 2.7 KB (to be confirmed during implementation), so a longer address gets the error message.
+- **ES2-04:** each submission logs at most one failure. A database outcome after the time limit is caught and discarded.
+- **ES2-05:** the module layout in `SKILL.md` gains the failure log, request ID and exception filter files.
+- **ES2-06:** page scenarios run automatically in one real browser. The check in the six listed browsers stays manual.
+- **ES2-07:** the pass test runs on a separate test database. Badar (Tech lead) checks the PostgreSQL log settings before the first real address, and the result is recorded in this repository.
+- **ES2-08:** in the entries above, "second review" and the ES-11 cited for PRD rules row 10 mean the unsigned draft review from the PM's session, kept only in Git (commit 022ce2b, `docs/review-drafts/email-submission/2026-12-23-spec-only-DRAFT.md`).

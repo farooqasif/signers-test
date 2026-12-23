@@ -1,7 +1,7 @@
 ---
 bounded_context: email-submission
 classification: Generic
-lifecycle: REFINED
+lifecycle: SPEC_REVIEWED
 last_updated: 2026-12-23
 ---
 
@@ -9,7 +9,7 @@ last_updated: 2026-12-23
 
 ## Current State
 
-**Lifecycle:** `REFINED`
+**Lifecycle:** `SPEC_REVIEWED`
 
 **Evidence:**
 
@@ -22,12 +22,13 @@ last_updated: 2026-12-23
 - Reopened on 2026-12-23. Fixes for the review findings are drafted in the four specification files. The approvals above cover the text before these fixes
 - Farooq Asif (PM) answered OI-3 to OI-6 on 2026-12-23 in the main pipeline session (`team.mjs check --role pm` passed as farooqasif); the answers are folded into the specification and recorded in `decisions.md`
 - Changed business rules approved by Farooq Asif (PM) and the updated specification approved by Badar (Tech lead) on 2026-12-23
+- Second spec-only review PASS, 0 blocking findings: `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md`; `decisions.md` says how its findings are handled
 
 **Blockers:**
 
 - None
 
-**Recommended next skill:** `bc-review` (spec-only), to check the updated specification
+**Recommended next skill:** `bc-implementation`, once the published stories match the 37 scenarios
 
 ## Transition History
 
@@ -39,6 +40,7 @@ last_updated: 2026-12-23
 | 2026-12-23 | REFINED | SPEC_REVIEWED | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md` approved by Badar (Tech lead) | `bc-review` session |
 | 2026-12-23 | SPEC_REVIEWED | REFINING | Reopened to settle the spec review findings, as Badar (Tech lead) agreed in the main pipeline session | `bc-refinement` session |
 | 2026-12-23 | REFINING | REFINED | Updated specification approved by Badar (Tech lead); changed business rules approved by Farooq Asif (PM) in `decisions.md` | `bc-refinement` session |
+| 2026-12-23 | REFINED | SPEC_REVIEWED | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md` approved by Badar (Tech lead) | `bc-review` session |
 
 ## Gate Evidence
 
@@ -59,6 +61,8 @@ Write gate rows before changing `lifecycle:`.
 | REFINING -> REFINED | GATE-REF-SPEC | D | PASS | `npm run verify:spec -- --bc email-submission`: verify-spec OK (refinement), exit 0 | - | 2026-12-23 |
 | REFINING -> REFINED | GATE-REF-APPROVAL | H | PASS | Approved files: `.github/skills/email-submission/SKILL.md`, `.github/skills/email-submission/domain-model.md`, `.github/skills/email-submission/bdd-scenarios.md`, `.github/skills/email-submission/decisions.md`, as of commit b5a64ee; only outdated draft and waiting notes were removed afterwards. Asked in the main pipeline session: "As tech lead, do you approve these four files as the updated spec for Email Submission"; reply: "yes approve and push". `team.mjs check --role tech-lead` passed as badarmaqsood | Badar (Tech lead) | 2026-12-23 |
 | REFINING -> REFINED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
+| REFINED -> SPEC_REVIEWED | GATE-SREV-REPORT | H | PASS | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md`, `blocking_findings: 0`. Asked in the main pipeline session: "As tech lead, do you approve the repeat review report (PASS, 0 blocking findings) and this plan for the eight findings"; reply: "yes approve both and push". `team.mjs check --role tech-lead` passed as badarmaqsood | Badar (Tech lead) | 2026-12-23 |
+| REFINED -> SPEC_REVIEWED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 
 ## Open Items
 
