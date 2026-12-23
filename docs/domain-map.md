@@ -48,7 +48,7 @@ avoid merge conflicts between teams working on different BCs.
 | Page | What the visitor sees and uses (fields, button, messages) | Email Submission | Not a separate bounded context |
 | System | What checks and stores entries behind the page | Email Submission | Not a separate bounded context |
 | Entry | What the visitor typed | Email Submission | Not yet an email address |
-| Email address | An entry after its leading and trailing spaces are removed | Email Submission | None found |
+| Email address | An entry after its leading and trailing whitespace is removed | Email Submission | None found |
 | Submission record | One saved email address with its submission date and time | Email Submission | None found |
 | Enter button | The button labelled "Enter" | Email Submission | Not the keyboard Enter key |
 
@@ -98,12 +98,12 @@ confirms any new business rule that comes from resolving them.
 
 | ID | Gap | Affected BCs | Owner | Disposition |
 |---|---|---|---|---|
-| G1 | What the page does if a result arrives after the 2-second error is showing (REQ-24) | `email-submission` | Badar (Tech lead) | Open: proposed in the draft spec (a late result is ignored); waits for Farooq (PM) to confirm it and for a new approved PRD version |
-| G2 | Whether "spaces" in REQ-06 and REQ-19 includes tabs and other whitespace | `email-submission` | Badar (Tech lead) | Open: proposed in the draft spec (tabs and other whitespace count as spaces); waits for Farooq (PM) to confirm it and for a new approved PRD version |
+| G1 | What the page does if a result arrives after the 2-second error is showing (REQ-24) | `email-submission` | Badar (Tech lead) | Resolved 2026-12-23: a late result is ignored. Farooq (PM) confirmed it; PRD v1.3.0 REQ-27 (commit 4ea4123); spec BR-19, EMAIL-SUBMIT-011 |
+| G2 | Whether "spaces" in REQ-06 and REQ-19 includes tabs and other whitespace | `email-submission` | Badar (Tech lead) | Resolved 2026-12-23: tabs and other whitespace count as spaces. Farooq (PM) confirmed it; PRD v1.3.0 REQ-06 and REQ-19 (commit 4ea4123); spec BR-21, EMAIL-SUBMIT-017, EMAIL-REJECT-004 |
 
 ## Related Artifacts
 
-- Approved PRD: `_bmad-output/initiative-room-booking/prd-epic-email-entry-poc/prd-epic-email-entry-poc.md` (v1.2.0, commit 6674a52)
+- Approved PRD: `_bmad-output/initiative-room-booking/prd-epic-email-entry-poc/prd-epic-email-entry-poc.md` (v1.3.0, commit 4ea4123)
 - Context map: `docs/context-map.md`
 - BC specifications under `.github/skills/<bc-name>/`
 - Cross-cutting ADRs under `docs/adr/`

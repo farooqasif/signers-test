@@ -5,7 +5,12 @@ of the refinement plan. That is not approval of the finished specification.
 Three were not spelled out to Badar at the time and wait for the spec review:
 "Only the system checks entries", "No domain events and no external
 integrations" and "Deleting test data has no scenario".
-Unconfirmed business rules are in `status.md` Open Items, not here.
+"A duplicate save raises no database error" and "A dropped connection may
+still have saved the address" come from Badar's review of PRD v1.3.0; their
+wording here also waits for the spec review.
+The business rules that were Open Items G1, G2, OI-1 and OI-2 were confirmed
+by Farooq (PM) on 2026-12-23 and are in the approved PRD v1.3.0 (REQ-06,
+REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
 
 ## Technology stack
 
@@ -38,6 +43,22 @@ Unconfirmed business rules are in `status.md` Open Items, not here.
 **Findings:** A check followed by a save leaves a gap between the two steps.
 
 **Decision/Action:** The lower-cased address is the table's primary key. A conflict becomes the duplicate result.
+
+## A duplicate save raises no database error
+
+**Asked:** How does the save keep a duplicate address out of the database's own logs (REQ-31)?
+
+**Findings:** Badar (Tech lead) noted in his review of PRD v1.3.0 that PostgreSQL logs a unique-key violation together with the conflicting key, which is the address in lower case. No PRD change is needed.
+
+**Decision/Action:** The save inserts with `ON CONFLICT (comparison_key) DO NOTHING` and reads zero inserted rows as the duplicate result. EMAIL-SUBMIT-018 covers it.
+
+## A dropped connection may still have saved the address
+
+**Asked:** What happens when the connection drops after the entry was sent (REQ-29, PRD rules row 10)?
+
+**Findings:** Badar (Tech lead) noted in his review of PRD v1.3.0 that the save may already have gone through, although row 10 of the PRD rules table says nothing is saved. The page cannot tell. No PRD change is needed.
+
+**Decision/Action:** The visitor sees the error message at once and keeps the entry. A retry finds the stored record and shows the duplicate message. EMAIL-SUBMIT-019 covers it.
 
 ## Only the system checks entries
 

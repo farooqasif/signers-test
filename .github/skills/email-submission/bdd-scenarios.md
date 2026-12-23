@@ -8,20 +8,13 @@
 - In entries, `{space}`, `{tab}` and `{nbsp}` stand for one space, one tab and one non-breaking space.
 - "The error message" is always "Something went wrong. Please try again."
 
-## Waiting for Farooq (PM)
+## Sources
 
-A `@pending:<open item>` tag marks a scenario whose rule is not confirmed. Remove
-the tag when Farooq confirms the rule and the new PRD version is approved.
-
-| Scenario | Open item | Proposed rule |
-|---|---|---|
-| EMAIL-SUBMIT-011 | G1 | A late result is ignored |
-| EMAIL-SUBMIT-013 | OI-1 | Presses while waiting do nothing and the field is locked |
-| EMAIL-SUBMIT-017, EMAIL-REJECT-004 | G2 | Tabs and other whitespace count as spaces |
-| EMAIL-SUBMIT-010, EMAIL-SUBMIT-014, EMAIL-SUBMIT-016 | OI-2 | Defaults that are not in the PRD |
-
-One example in EMAIL-REJECT-002, `omar@acme.com.`, also depends on OI-2 (how
-"no empty part between dots" is read), as does `omar@.com`.
+Every scenario traces to the approved PRD v1.3.0 through the rules in
+`SKILL.md`. The rules for EMAIL-SUBMIT-010, -011, -013, -014, -016, -017, -018
+and EMAIL-REJECT-004 (REQ-06, REQ-19 and REQ-27 to REQ-31) were confirmed by
+Farooq (PM) on 2026-12-23 and added to the PRD in v1.3.0. EMAIL-SUBMIT-019
+comes from the tech lead review of PRD v1.3.0, note 2.
 
 ## Feature: Submit an email address
 
@@ -102,7 +95,6 @@ Feature: Submit an email address
     And the visitor can submit again
 
   @scenario:EMAIL-SUBMIT-010
-  @pending:OI-2
   Scenario: The connection fails before 2 seconds have passed
     Given the page cannot connect to the system
     When the visitor submits "priya@acme.com"
@@ -110,7 +102,6 @@ Feature: Submit an email address
     And the entry "priya@acme.com" stays in the field
 
   @scenario:EMAIL-SUBMIT-011
-  @pending:G1
   Scenario: A result that arrives after the error message is ignored
     Given the visitor submitted "priya@acme.com" and no result arrived within 2 seconds
     And the page shows "Something went wrong. Please try again."
@@ -127,7 +118,6 @@ Feature: Submit an email address
     And there is still one submission record for "priya@acme.com"
 
   @scenario:EMAIL-SUBMIT-013
-  @pending:OI-1
   Scenario: Pressing again while a submission is waiting does nothing
     Given the visitor has submitted "priya@acme.com" and no message is showing yet
     When the visitor presses the Enter button again
@@ -136,7 +126,6 @@ Feature: Submit an email address
     And when the record is saved the page shows "Thank you. Your email has been submitted."
 
   @scenario:EMAIL-SUBMIT-014
-  @pending:OI-2
   Scenario: The previous message disappears when a new submission starts
     Given the page shows "Please enter a valid email address."
     When the visitor submits a corrected entry
@@ -150,7 +139,6 @@ Feature: Submit an email address
     And the email address is not sent to any person or other system
 
   @scenario:EMAIL-SUBMIT-016
-  @pending:OI-2
   Scenario: A failure is logged without the email address
     Given the system cannot save submission records
     When the visitor submits "priya@acme.com"
@@ -158,7 +146,6 @@ Feature: Submit an email address
     And the log does not contain "priya@acme.com"
 
   @scenario:EMAIL-SUBMIT-017
-  @pending:G2
   Scenario Outline: Remove tabs and other whitespace around the entry
     Given "priya@acme.com" has no submission record
     When the visitor submits "<entry>"
@@ -169,6 +156,32 @@ Feature: Submit an email address
       | {tab}priya@acme.com        |
       | priya@acme.com{tab}{space} |
       | {nbsp}priya@acme.com       |
+
+  @scenario:EMAIL-SUBMIT-018
+  Scenario Outline: No log holds a submitted entry or email address
+    Given <precondition>
+    When the visitor submits "<entry>"
+    Then the page shows "<message>"
+    And no log written by the page, the system or the database contains "<entry>"
+    And no log contains the entry in lower case
+
+    Examples:
+      | precondition                                  | entry          | message                                   |
+      | "priya@acme.com" has no submission record     | priya@acme.com | Thank you. Your email has been submitted. |
+      | a submission record for "priya@acme.com"      | Priya@Acme.com | This email has already been submitted.    |
+      | "omar@acme" is not a valid email address      | omar@acme      | Please enter a valid email address.       |
+
+  @scenario:EMAIL-SUBMIT-019
+  Scenario: The connection drops after the entry was sent and saved
+    Given "priya@acme.com" has no submission record
+    And the connection will drop after the system receives the entry
+    When the visitor submits "priya@acme.com"
+    And the system saves the submission record for "priya@acme.com"
+    Then the page shows "Something went wrong. Please try again." as soon as the connection drops
+    And the entry "priya@acme.com" stays in the field
+    When the visitor submits "priya@acme.com" again
+    Then the page shows "This email has already been submitted."
+    And there is still one submission record for "priya@acme.com"
 ```
 
 ## Feature: Reject wrong or repeated entries
@@ -227,7 +240,6 @@ Feature: Reject wrong or repeated entries
       | omar.ali+test@acme.com   | dot and plus sign before the "@"    |
 
   @scenario:EMAIL-REJECT-004
-  @pending:G2
   Scenario Outline: Treat tabs and other whitespace like spaces when rejecting
     When the visitor submits "<entry>"
     Then the page shows "<message>"

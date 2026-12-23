@@ -16,10 +16,11 @@ last_updated: 2026-12-23
 - Confirmed in `docs/domain-map.md`
 - Draft `SKILL.md`, `domain-model.md`, `bdd-scenarios.md` and `decisions.md` written after Badar (Tech lead) accepted the refinement plan on 2026-12-23; the drafts are not approved
 - Refinement started from the approved PRD v1.2.0 (commit 6674a52)
+- Spec updated to the approved PRD v1.3.0 (commit 4ea4123; tech lead approval b32e24d; client approval 8c661b0): G1, G2, OI-1 and OI-2 resolved, and the two notes in `tech-lead-review-v1.3.0.md` folded in
 
 **Blockers:**
 
-- `REFINED` waits for Farooq (PM) to confirm G1, G2, OI-1 and OI-2, a new approved PRD version, and approval of the finished specification
+- `REFINED` waits for Farooq (PM) to approve the business rules in the updated draft (checked with `node tools/pipeline/team.mjs check --role pm`) and for Badar (Tech lead) to approve the finished specification (`GATE-REF-APPROVAL`)
 
 **Recommended next skill:** `bc-refinement`
 
@@ -45,7 +46,7 @@ Write gate rows before changing `lifecycle:`.
 
 | ID | Item | Owner | Disposition |
 |---|---|---|---|
-| G1 | What the page does if a result arrives after the 2-second error is showing (REQ-24) | Badar (Tech lead) | Open: proposed in the draft spec (a late result is ignored); waits for Farooq (PM) to confirm it and for a new approved PRD version |
-| G2 | Whether "spaces" in REQ-06 and REQ-19 includes tabs and other whitespace | Badar (Tech lead) | Open: proposed in the draft spec (tabs and other whitespace count as spaces); waits for Farooq (PM) to confirm it and for a new approved PRD version |
-| OI-1 | What a press does while an earlier submission is still waiting (narrows REQ-04 and REQ-05) | Farooq (PM) | Open: proposed in the draft spec (further presses do nothing and the field is locked until a message shows); waits for Farooq to confirm it and for a new approved PRD version |
-| OI-2 | Defaults in the draft spec that are not in the PRD: the error shows at once when the connection fails; the previous message disappears when a new submission starts; logs never contain the email address; a dot at the start or end of the domain is invalid (reading of REQ-19) | Farooq (PM) | Open: proposed in the draft spec; Badar (Tech lead) accepted the logging and domain defaults with the refinement plan, but the connection-failure and previous-message defaults were not spelled out to Badar; none is confirmed by Farooq (PM), and a new approved PRD version is needed |
+| G1 | What the page does if a result arrives after the 2-second error is showing (REQ-24) | Badar (Tech lead) | Resolved 2026-12-23: a late result is ignored. Farooq (PM) confirmed it; PRD v1.3.0 REQ-27 (commit 4ea4123); spec BR-19, EMAIL-SUBMIT-011 |
+| G2 | Whether "spaces" in REQ-06 and REQ-19 includes tabs and other whitespace | Badar (Tech lead) | Resolved 2026-12-23: tabs and other whitespace count as spaces. Farooq (PM) confirmed it; PRD v1.3.0 REQ-06 and REQ-19 (commit 4ea4123); spec BR-21, EMAIL-SUBMIT-017, EMAIL-REJECT-004 |
+| OI-1 | What a press does while an earlier submission is still waiting (narrows REQ-04 and REQ-05) | Farooq (PM) | Resolved 2026-12-23: further presses do nothing and the field is locked until a message shows. Farooq (PM) confirmed it; PRD v1.3.0 REQ-28 (commit 4ea4123); spec BR-20, EMAIL-SUBMIT-013 |
+| OI-2 | Defaults in the draft spec that are not in the PRD: the error shows at once when the connection fails; the previous message disappears when a new submission starts; logs never contain the email address; a dot at the start or end of the domain is invalid (reading of REQ-19) | Farooq (PM) | Resolved 2026-12-23: Farooq (PM) confirmed all four. PRD v1.3.0 (commit 4ea4123): connection failure REQ-29 (BR-22, EMAIL-SUBMIT-010, EMAIL-SUBMIT-019); previous message REQ-30 (BR-23, EMAIL-SUBMIT-014); logs REQ-31 (BR-17, EMAIL-SUBMIT-016, EMAIL-SUBMIT-018); domain dot REQ-19 (BR-07, EMAIL-REJECT-002). Badar approved PRD v1.3.0 (commit b32e24d) |
