@@ -60,6 +60,7 @@ src/email-submission/
     submission.controller.ts               # Receives an entry, returns the result
     json-body.middleware.ts                # Reads the JSON body, limited to 100 KB
     request-exception.filter.ts            # Answers errors with an empty body, logs refused requests
+    request-refused.ts                     # The error for a refused request: its status only
     page.controller.ts                     # Serves the page
     page/
       index.html                           # Heading, field, Enter button, message area

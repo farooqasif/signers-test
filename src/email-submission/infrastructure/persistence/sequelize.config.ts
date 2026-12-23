@@ -16,3 +16,12 @@ export function createSequelize(databaseUrl: string): Sequelize {
     },
   });
 }
+
+export function databaseUrl(): string {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new ConfigurationError('DATABASE_URL is not set');
+  return url;
+}
+
+/** Its message is safe to print. */
+export class ConfigurationError extends Error {}

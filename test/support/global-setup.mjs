@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import EmbeddedPostgres from 'embedded-postgres';
 
 import { build } from '../../scripts/build.mjs';
+import globalTeardown from './global-teardown.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -42,6 +43,7 @@ async function startPostgres(directory, logFile) {
     log_line_prefix: '%d ',
     fsync: 'off',
   };
+  let serverStarted = false;
   const postgres = new EmbeddedPostgres({
     databaseDir: path.join(directory, 'postgres'),
     port,
@@ -50,11 +52,12 @@ async function startPostgres(directory, logFile) {
     persistent: false,
     initdbFlags: ['--encoding=UTF8', '--no-sync'],
     postgresFlags: Object.entries(settings).flatMap(([name, value]) => ['-c', `${name}=${value}`]),
-    onLog: (message) => appendFileSync(logFile, String(message)),
-    onError: (message) => appendFileSync(logFile, String(message)),
+    onLog: (message) => serverStarted && appendFileSync(logFile, String(message)),
+    onError: () => undefined,
   });
   globalThis.__testPostgres = postgres;
   await postgres.initialise();
+  serverStarted = true; // Leaves initdb's own output out of the server log.
   await postgres.start();
   const admin = postgres.getPgClient('postgres', '127.0.0.1');
   await admin.connect();
@@ -69,8 +72,14 @@ export default async function globalSetup() {
   const buildDir = path.join(directory, 'build');
   await mkdir(directory, { recursive: true });
   globalThis.__testDirectory = directory;
-  const [port] = await Promise.all([startPostgres(directory, logFile), build(buildDir)]);
-  process.env.TEST_PG_PORT = String(port);
+  const [postgres, compiled] = await Promise.allSettled([startPostgres(directory, logFile), build(buildDir)]);
+  const failed = [postgres, compiled].find(({ status }) => status === 'rejected');
+  if (failed) {
+    // Jest skips the teardown when the setup fails.
+    await globalTeardown();
+    throw failed.reason;
+  }
+  process.env.TEST_PG_PORT = String(postgres.value);
   process.env.TEST_PG_LOG = logFile;
   process.env.TEST_BUILD_DIR = buildDir;
 }

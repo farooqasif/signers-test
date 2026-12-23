@@ -8,6 +8,11 @@
   },
   "scripts": {
     "test": "jest --passWithNoTests",
+    "test:unit": "jest --selectProjects unit",
+    "test:install-browser": "playwright install chromium",
+    "build": "node scripts/build.mjs",
+    "db:migrate": "node dist/migrate.js",
+    "start": "node dist/main.js",
     "verify:spec": "node tools/verify-spec/verify.mjs --root .",
     "verify:bdd": "node tools/bdd-traceability/verify.mjs --root .",
     "verify:tickets": "node tools/ticket-check/check.mjs",

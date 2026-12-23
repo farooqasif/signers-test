@@ -26,6 +26,7 @@ export class TestDatabase {
   private constructor(
     readonly name: string,
     readonly appUrl: string,
+    readonly ownerUrl: string,
     readonly admin: Client,
   ) {}
 
@@ -42,7 +43,7 @@ export class TestDatabase {
 
     const admin = new Client(urlFor('postgres', name));
     await admin.connect();
-    const database = new TestDatabase(name, urlFor('poc_app', name), admin);
+    const database = new TestDatabase(name, urlFor('poc_app', name), urlFor('postgres', name), admin);
     await database.reset();
     return database;
   }
@@ -93,6 +94,30 @@ export class TestDatabase {
       await blocker.query('ROLLBACK');
       await blocker.end();
     };
+  }
+
+  /** The last statement of each application connection, if it started after the given time. */
+  async applicationStatements(since = new Date(0)): Promise<string[]> {
+    const { rows } = await this.admin.query<{ query: string }>(
+      `SELECT query FROM pg_stat_activity WHERE datname = $1 AND usename = 'poc_app' AND query_start > $2`,
+      [this.name, since],
+    );
+    return rows.map(({ query }) => query);
+  }
+
+  /** Waits until this many connections of the application have started a save after the given time. */
+  async waitForSaves(count: number, since: Date): Promise<void> {
+    for (const end = Date.now() + 1500; Date.now() < end; ) {
+      const saves = (await this.applicationStatements(since)).filter((query) => query.startsWith('INSERT'));
+      if (saves.length >= count) return;
+    }
+    throw new Error(`Fewer than ${count} saves started`);
+  }
+
+  /** What this database, and no other on the server, wrote to the server log. */
+  async ownLog(): Promise<string> {
+    const lines = (await this.serverLog()).split('\n');
+    return lines.filter((line) => line.startsWith(`${this.name} `)).join('\n');
   }
 
   /**
