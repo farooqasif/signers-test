@@ -96,3 +96,11 @@ REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
 **Findings:** `SKILL.md` at commit 4487185 lists BR-01 to BR-23, each traced to PRD v1.3.0. EMAIL-SUBMIT-018 and EMAIL-SUBMIT-019 were added for BR-17 and BR-18.
 
 **Decision/Action:** Farooq Asif (PM) approved BR-01 to BR-23 and scenarios EMAIL-SUBMIT-018 and EMAIL-SUBMIT-019 on 2026-12-23, in the main pipeline session ("yes, I approve"; `team.mjs check --role pm` passed as farooqasif). This is not `GATE-REF-APPROVAL`, which Badar (Tech lead) signs separately in `status.md`.
+
+## PM accepts the gap between PRD rules row 10 and EMAIL-SUBMIT-019
+
+**Asked:** The spec-only review (finding ES-11, 2026-12-23) found that PRD v1.3.0 rules table row 10 says nothing is saved when the page cannot reach the system, while EMAIL-SUBMIT-019 says the address may already have been saved. Patch the PRD, or accept the gap?
+
+**Findings:** The difference is already recorded in "A dropped connection may still have saved the address" above. The page cannot tell whether a save went through after the connection dropped. Row 10 describes what the visitor sees, and a retry gets the duplicate message (BR-18).
+
+**Decision/Action:** Farooq Asif (PM) accepted the gap on 2026-12-23 in the main pipeline session ("I accept the gap"; `team.mjs check --role pm` passed as farooqasif). The PRD stays at v1.3.0, and EMAIL-SUBMIT-019 is the behaviour to build. No scenario or rule changes.
