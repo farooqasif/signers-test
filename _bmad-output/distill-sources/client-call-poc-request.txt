@@ -1,0 +1,1 @@
+Farooq: hi How are you. Tamer: Hi, what's up, I want to develop a simple POC. It will be a single page website that will have single input field where a user can add their email adreses and then enter button below it. that's it. Farooq: Sure I'll get back to you with my questions
