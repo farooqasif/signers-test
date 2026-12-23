@@ -1,0 +1,182 @@
+{
+  "$schema": "./hgate-project.schema.json",
+  "schemaVersion": 2,
+  "project": {
+    "name": "Email entry page POC",
+    "description": "Prove that a visitor can enter an email address on a simple web page, submit it, and have it saved reliably."
+  },
+  "domains": [
+    {
+      "id": "email-collection",
+      "name": "Email Collection",
+      "classification": "GENERIC",
+      "purpose": "Collect and reliably save email addresses entered by visitors"
+    }
+  ],
+  "boundedContexts": [
+    {
+      "id": "email-submission",
+      "name": "Email Submission",
+      "domainId": "email-collection",
+      "classification": "GENERIC",
+      "role": "PRIMARY",
+      "lifecycle": "DISCOVERED",
+      "owns": ["Trimming of the entry", "Format rule", "One record per address ignoring case", "Submission record", "Result of each submission", "Page messages", "2-second limit"],
+      "doesNotOwn": ["Room booking", "Visitor identity", "Mailbox checks", "Sending emails", "Declaring the POC ended (PM)"],
+      "capabilities": [
+        {
+          "name": "Accept and check an entry",
+          "trigger": "The visitor presses the Enter button or the keyboard Enter key",
+          "outcome": "The entry is accepted as a valid email address or rejected",
+          "status": "CONFIRMED"
+        },
+        {
+          "name": "Record a new address once",
+          "trigger": "A valid email address that is not already stored",
+          "outcome": "One submission record holds the address and its submission date and time (UTC)",
+          "status": "CONFIRMED"
+        },
+        {
+          "name": "Tell the visitor the result",
+          "trigger": "A submission has a result, or none arrives within 2 seconds",
+          "outcome": "The correct message is shown on the same page",
+          "status": "CONFIRMED"
+        }
+      ],
+      "ports": [],
+      "acls": [],
+      "nextSkill": "bc-refinement",
+      "blockers": [],
+      "transitions": [
+        {
+          "date": "2026-12-23",
+          "from": "-",
+          "to": "DISCOVERED",
+          "evidence": "Confirmed domain exploration",
+          "actor": "`domain-exploration` session"
+        }
+      ],
+      "gates": [
+        {
+          "transition": "- -> DISCOVERED",
+          "gate": "GATE-DISC-BOUNDARY",
+          "kind": "H",
+          "result": "PASS",
+          "evidence": "`email-submission` row in `docs/domain-map.md`; no relationships, as stated in `docs/context-map.md`. Reply to the final report, relayed by the main pipeline session: \"yes, I confirm it as final, write the maps\"",
+          "signedBy": "Badar (Tech lead)",
+          "date": "2026-12-23"
+        },
+        {
+          "transition": "- -> DISCOVERED",
+          "gate": "GATE-PROJ-SYNC",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
+          "signedBy": null,
+          "date": "2026-12-23"
+        }
+      ],
+      "openItems": [
+        {
+          "id": "G1",
+          "item": "What the page does if a result arrives after the 2-second error is showing (REQ-24)",
+          "owner": "Badar (Tech lead)",
+          "disposition": "Deferred"
+        },
+        {
+          "id": "G2",
+          "item": "Whether \"spaces\" in REQ-06 and REQ-19 includes tabs and other whitespace",
+          "owner": "Badar (Tech lead)",
+          "disposition": "Deferred"
+        }
+      ],
+      "gateStatus": {
+        "transition": "- -> DISCOVERED",
+        "required": [
+          {
+            "gate": "GATE-DISC-BOUNDARY",
+            "kind": "H",
+            "result": "PASS",
+            "date": "2026-12-23",
+            "satisfied": true
+          },
+          {
+            "gate": "GATE-PROJ-SYNC",
+            "kind": "D",
+            "result": "PASS",
+            "date": "2026-12-23",
+            "satisfied": true
+          }
+        ],
+        "optional": [],
+        "satisfied": 2,
+        "total": 2,
+        "valid": true
+      },
+      "stats": {
+        "rules": 0,
+        "features": 0,
+        "scenarios": 0,
+        "decisions": 0,
+        "properties": 0,
+        "acls": 0,
+        "ports": 0,
+        "openItems": 2,
+        "openGaps": 2
+      },
+      "signoffs": [],
+      "sources": {
+        "status": ".github/skills/email-submission/status.md"
+      }
+    }
+  ],
+  "relationships": [],
+  "journeys": [],
+  "gaps": [
+    {
+      "id": "G1",
+      "gap": "What the page does if a result arrives after the 2-second error is showing (REQ-24)",
+      "affected": "email-submission",
+      "state": "DEFERRED",
+      "sources": [
+        {
+          "file": "docs/domain-map.md",
+          "line": 101,
+          "bc": null,
+          "owner": "Badar (Tech lead)",
+          "disposition": "Deferred"
+        },
+        {
+          "file": ".github/skills/email-submission/status.md",
+          "line": 44,
+          "bc": "email-submission",
+          "owner": "Badar (Tech lead)",
+          "disposition": "Deferred"
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "gap": "Whether \"spaces\" in REQ-06 and REQ-19 includes tabs and other whitespace",
+      "affected": "email-submission",
+      "state": "DEFERRED",
+      "sources": [
+        {
+          "file": "docs/domain-map.md",
+          "line": 102,
+          "bc": null,
+          "owner": "Badar (Tech lead)",
+          "disposition": "Deferred"
+        },
+        {
+          "file": ".github/skills/email-submission/status.md",
+          "line": 45,
+          "bc": "email-submission",
+          "owner": "Badar (Tech lead)",
+          "disposition": "Deferred"
+        }
+      ]
+    }
+  ],
+  "diagnostics": []
+}
