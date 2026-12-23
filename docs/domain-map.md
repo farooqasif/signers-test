@@ -67,7 +67,7 @@ ID merely because a display name changes.
 
 | BC ID | Bounded context | Domain/Subdomain | Classification | Boundary role | Owns | Does not own | Local status | Source artifacts |
 |---|---|---|---|---|---|---|---|---|
-| `email-submission` | Email Submission | Email Collection | GENERIC | PRIMARY | Trimming of the entry; Format rule; One record per address ignoring case; Submission record; Result of each submission; Page messages; 2-second limit | Room booking; Visitor identity; Mailbox checks; Sending emails; Declaring the POC ended (PM) | `.github/skills/email-submission/status.md` | None yet: `SKILL.md` and `domain-model.md` are produced by `bc-refinement` |
+| `email-submission` | Email Submission | Email Collection | GENERIC | PRIMARY | Trimming of the entry; Format rule; One record per address ignoring case; Submission record; Result of each submission; Page messages; 2-second limit | Room booking; Visitor identity; Mailbox checks; Sending emails; Declaring the POC ended (PM) | `.github/skills/email-submission/status.md` | `.github/skills/email-submission/SKILL.md`; `.github/skills/email-submission/domain-model.md` (drafts, not approved) |
 
 ## Business Capabilities
 
@@ -98,8 +98,8 @@ confirms any new business rule that comes from resolving them.
 
 | ID | Gap | Affected BCs | Owner | Disposition |
 |---|---|---|---|---|
-| G1 | What the page does if a result arrives after the 2-second error is showing (REQ-24) | `email-submission` | Badar (Tech lead) | Deferred |
-| G2 | Whether "spaces" in REQ-06 and REQ-19 includes tabs and other whitespace | `email-submission` | Badar (Tech lead) | Deferred |
+| G1 | What the page does if a result arrives after the 2-second error is showing (REQ-24) | `email-submission` | Badar (Tech lead) | Open: proposed in the draft spec (a late result is ignored); waits for Farooq (PM) to confirm it and for a new approved PRD version |
+| G2 | Whether "spaces" in REQ-06 and REQ-19 includes tabs and other whitespace | `email-submission` | Badar (Tech lead) | Open: proposed in the draft spec (tabs and other whitespace count as spaces); waits for Farooq (PM) to confirm it and for a new approved PRD version |
 
 ## Related Artifacts
 

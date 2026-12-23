@@ -14,11 +14,12 @@ last_updated: 2026-12-23
 **Evidence:**
 
 - Confirmed in `docs/domain-map.md`
+- Draft `SKILL.md`, `domain-model.md`, `bdd-scenarios.md` and `decisions.md` written after Badar (Tech lead) accepted the refinement plan on 2026-12-23; the drafts are not approved
 - Refinement started from the approved PRD v1.2.0 (commit 6674a52)
 
 **Blockers:**
 
-- None
+- `REFINED` waits for Farooq (PM) to confirm G1, G2, OI-1 and OI-2, a new approved PRD version, and approval of the finished specification
 
 **Recommended next skill:** `bc-refinement`
 
@@ -44,5 +45,7 @@ Write gate rows before changing `lifecycle:`.
 
 | ID | Item | Owner | Disposition |
 |---|---|---|---|
-| G1 | What the page does if a result arrives after the 2-second error is showing (REQ-24) | Badar (Tech lead) | Deferred |
-| G2 | Whether "spaces" in REQ-06 and REQ-19 includes tabs and other whitespace | Badar (Tech lead) | Deferred |
+| G1 | What the page does if a result arrives after the 2-second error is showing (REQ-24) | Badar (Tech lead) | Open: proposed in the draft spec (a late result is ignored); waits for Farooq (PM) to confirm it and for a new approved PRD version |
+| G2 | Whether "spaces" in REQ-06 and REQ-19 includes tabs and other whitespace | Badar (Tech lead) | Open: proposed in the draft spec (tabs and other whitespace count as spaces); waits for Farooq (PM) to confirm it and for a new approved PRD version |
+| OI-1 | What a press does while an earlier submission is still waiting (narrows REQ-04 and REQ-05) | Farooq (PM) | Open: proposed in the draft spec (further presses do nothing and the field is locked until a message shows); waits for Farooq to confirm it and for a new approved PRD version |
+| OI-2 | Defaults in the draft spec that are not in the PRD: the error shows at once when the connection fails; the previous message disappears when a new submission starts; logs never contain the email address; a dot at the start or end of the domain is invalid (reading of REQ-19) | Farooq (PM) | Open: proposed in the draft spec; Badar (Tech lead) accepted the logging and domain defaults with the refinement plan, but the connection-failure and previous-message defaults were not spelled out to Badar; none is confirmed by Farooq (PM), and a new approved PRD version is needed |

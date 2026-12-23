@@ -21,6 +21,7 @@
       "classification": "GENERIC",
       "role": "PRIMARY",
       "lifecycle": "REFINING",
+      "purpose": "Let a visitor enter an email address on one page, submit it, and have it saved reliably. This context owns the checks on the entry, the submission record and the message the visitor sees. It exists to prove this basic flow only.",
       "owns": ["Trimming of the entry", "Format rule", "One record per address ignoring case", "Submission record", "Result of each submission", "Page messages", "2-second limit"],
       "doesNotOwn": ["Room booking", "Visitor identity", "Mailbox checks", "Sending emails", "Declaring the POC ended (PM)"],
       "capabilities": [
@@ -43,10 +44,29 @@
           "status": "CONFIRMED"
         }
       ],
-      "ports": [],
+      "ports": [
+        {
+          "name": "Clock",
+          "direction": "OUTBOUND",
+          "purpose": "Give the server date and time in UTC",
+          "contract": "now(): Date"
+        },
+        {
+          "name": "SubmissionRecordRepository",
+          "direction": "OUTBOUND",
+          "purpose": "Look up and save submission records in this context's own table",
+          "contract": "`exists(address: EmailAddress): Promise<boolean>` and `saveIfNew(record: SubmissionRecord): Promise<'SAVED' or 'ALREADY_STORED'>`; both reject when the table cannot be used"
+        },
+        {
+          "name": "SubmitEntry",
+          "direction": "INBOUND",
+          "purpose": "Check one entry, save it if it is new, and return the result",
+          "contract": "`submit(entry: string): Promise<SubmissionResult>`; exposed as `POST /submissions` (see HTTP Contract)"
+        }
+      ],
       "acls": [],
       "nextSkill": "bc-refinement",
-      "blockers": [],
+      "blockers": ["`REFINED` waits for Farooq (PM) to confirm G1, G2, OI-1 and OI-2, a new approved PRD version, and approval of the finished specification"],
       "transitions": [
         {
           "date": "2026-12-23",
@@ -97,13 +117,25 @@
           "id": "G1",
           "item": "What the page does if a result arrives after the 2-second error is showing (REQ-24)",
           "owner": "Badar (Tech lead)",
-          "disposition": "Deferred"
+          "disposition": "Open: proposed in the draft spec (a late result is ignored); waits for Farooq (PM) to confirm it and for a new approved PRD version"
         },
         {
           "id": "G2",
           "item": "Whether \"spaces\" in REQ-06 and REQ-19 includes tabs and other whitespace",
           "owner": "Badar (Tech lead)",
-          "disposition": "Deferred"
+          "disposition": "Open: proposed in the draft spec (tabs and other whitespace count as spaces); waits for Farooq (PM) to confirm it and for a new approved PRD version"
+        },
+        {
+          "id": "OI-1",
+          "item": "What a press does while an earlier submission is still waiting (narrows REQ-04 and REQ-05)",
+          "owner": "Farooq (PM)",
+          "disposition": "Open: proposed in the draft spec (further presses do nothing and the field is locked until a message shows); waits for Farooq to confirm it and for a new approved PRD version"
+        },
+        {
+          "id": "OI-2",
+          "item": "Defaults in the draft spec that are not in the PRD: the error shows at once when the connection fails; the previous message disappears when a new submission starts; logs never contain the email address; a dot at the start or end of the domain is invalid (reading of REQ-19)",
+          "owner": "Farooq (PM)",
+          "disposition": "Open: proposed in the draft spec; Badar (Tech lead) accepted the logging and domain defaults with the refinement plan, but the connection-failure and previous-message defaults were not spelled out to Badar; none is confirmed by Farooq (PM), and a new approved PRD version is needed"
         }
       ],
       "gateStatus": {
@@ -123,19 +155,22 @@
         "valid": true
       },
       "stats": {
-        "rules": 0,
-        "features": 0,
-        "scenarios": 0,
-        "decisions": 0,
+        "rules": 23,
+        "features": 2,
+        "scenarios": 27,
+        "decisions": 8,
         "properties": 0,
         "acls": 0,
-        "ports": 0,
-        "openItems": 2,
+        "ports": 3,
+        "openItems": 4,
         "openGaps": 2
       },
       "signoffs": [],
       "sources": {
-        "status": ".github/skills/email-submission/status.md"
+        "skill": ".github/skills/email-submission/SKILL.md",
+        "domainModel": ".github/skills/email-submission/domain-model.md",
+        "status": ".github/skills/email-submission/status.md",
+        "bddScenarios": ".github/skills/email-submission/bdd-scenarios.md"
       }
     }
   ],
@@ -146,21 +181,21 @@
       "id": "G1",
       "gap": "What the page does if a result arrives after the 2-second error is showing (REQ-24)",
       "affected": "email-submission",
-      "state": "DEFERRED",
+      "state": "OPEN",
       "sources": [
         {
           "file": "docs/domain-map.md",
           "line": 101,
           "bc": null,
           "owner": "Badar (Tech lead)",
-          "disposition": "Deferred"
+          "disposition": "Open: proposed in the draft spec (a late result is ignored); waits for Farooq (PM) to confirm it and for a new approved PRD version"
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 47,
+          "line": 48,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
-          "disposition": "Deferred"
+          "disposition": "Open: proposed in the draft spec (a late result is ignored); waits for Farooq (PM) to confirm it and for a new approved PRD version"
         }
       ]
     },
@@ -168,21 +203,21 @@
       "id": "G2",
       "gap": "Whether \"spaces\" in REQ-06 and REQ-19 includes tabs and other whitespace",
       "affected": "email-submission",
-      "state": "DEFERRED",
+      "state": "OPEN",
       "sources": [
         {
           "file": "docs/domain-map.md",
           "line": 102,
           "bc": null,
           "owner": "Badar (Tech lead)",
-          "disposition": "Deferred"
+          "disposition": "Open: proposed in the draft spec (tabs and other whitespace count as spaces); waits for Farooq (PM) to confirm it and for a new approved PRD version"
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 48,
+          "line": 49,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
-          "disposition": "Deferred"
+          "disposition": "Open: proposed in the draft spec (tabs and other whitespace count as spaces); waits for Farooq (PM) to confirm it and for a new approved PRD version"
         }
       ]
     }

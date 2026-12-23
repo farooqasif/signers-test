@@ -1,0 +1,313 @@
+# Email Submission BDD Scenarios
+
+**Draft.** Not approved.
+
+## Conventions
+
+- Every scenario has one repository-unique tag, `@scenario:<BC>-<CAPABILITY>-<nnn>`. Tests reference it as `[BDD:<scenario-id>]`.
+- In entries, `{space}`, `{tab}` and `{nbsp}` stand for one space, one tab and one non-breaking space.
+- "The error message" is always "Something went wrong. Please try again."
+
+## Waiting for Farooq (PM)
+
+A `@pending:<open item>` tag marks a scenario whose rule is not confirmed. Remove
+the tag when Farooq confirms the rule and the new PRD version is approved.
+
+| Scenario | Open item | Proposed rule |
+|---|---|---|
+| EMAIL-SUBMIT-011 | G1 | A late result is ignored |
+| EMAIL-SUBMIT-013 | OI-1 | Presses while waiting do nothing and the field is locked |
+| EMAIL-SUBMIT-017, EMAIL-REJECT-004 | G2 | Tabs and other whitespace count as spaces |
+| EMAIL-SUBMIT-010, EMAIL-SUBMIT-014, EMAIL-SUBMIT-016 | OI-2 | Defaults that are not in the PRD |
+
+One example in EMAIL-REJECT-002, `omar@acme.com.`, also depends on OI-2 (how
+"no empty part between dots" is read), as does `omar@.com`.
+
+## Feature: Submit an email address
+
+```gherkin
+Feature: Submit an email address
+  A visitor enters an email address on one page, and it is saved reliably.
+
+  @scenario:EMAIL-SUBMIT-001
+  Scenario: The page shows only what is needed to submit
+    When a visitor opens the shared link
+    Then the page shows the heading "Enter your email"
+    And the page shows one empty field with the placeholder "name@example.com"
+    And the page shows one button labelled "Enter" below the field
+    And the page has no other field or button
+
+  @scenario:EMAIL-SUBMIT-002
+  Scenario: Submit a new email address with the Enter button
+    Given "priya@acme.com" has no submission record
+    And the visitor has typed "priya@acme.com"
+    When the visitor presses the Enter button
+    Then one submission record is saved for "priya@acme.com"
+    And within 2 seconds the page shows "Thank you. Your email has been submitted."
+    And the field is cleared
+    And the visitor is still on the same page
+
+  @scenario:EMAIL-SUBMIT-003
+  Scenario: Submit a new email address with the keyboard Enter key
+    Given "priya@acme.com" has no submission record
+    And the visitor has typed "priya@acme.com" and the field has focus
+    When the visitor presses the keyboard Enter key
+    Then one submission record is saved for "priya@acme.com"
+    And the page shows "Thank you. Your email has been submitted."
+
+  @scenario:EMAIL-SUBMIT-004
+  Scenario: Submit without signing in
+    Given a visitor who has not signed in to anything
+    When the visitor opens the shared link and submits "priya@acme.com"
+    Then one submission record is saved for "priya@acme.com"
+    And the visitor is never asked to sign in
+
+  @scenario:EMAIL-SUBMIT-005
+  Scenario: Remove spaces around the entry
+    Given "priya@acme.com" has no submission record
+    When the visitor submits "{space}priya@acme.com{space}{space}"
+    Then one submission record is saved for "priya@acme.com" without the spaces
+
+  @scenario:EMAIL-SUBMIT-006
+  Scenario: Keep the typed case and record the time of saving in UTC
+    Given "priya@acme.com" has no submission record
+    And the server clock reads 2026-12-23 09:30:00 UTC
+    When the visitor submits "Priya@Acme.com"
+    Then the submission record holds the email address "Priya@Acme.com"
+    And its submission date and time is 2026-12-23 09:30:00 UTC
+
+  @scenario:EMAIL-SUBMIT-007
+  Scenario: The system cannot check for a stored email address
+    Given the system cannot look up submission records
+    When the visitor submits "priya@acme.com"
+    Then the page shows "Something went wrong. Please try again."
+    And the entry "priya@acme.com" stays in the field
+    And no submission record is saved
+
+  @scenario:EMAIL-SUBMIT-008
+  Scenario: The system cannot save the submission record
+    Given "priya@acme.com" has no submission record
+    And the system can look up submission records but cannot save them
+    When the visitor submits "priya@acme.com"
+    Then the page shows "Something went wrong. Please try again."
+    And the entry "priya@acme.com" stays in the field
+    And no submission record is saved
+
+  @scenario:EMAIL-SUBMIT-009
+  Scenario: No result arrives within 2 seconds
+    Given the system will not answer within 2 seconds
+    When the visitor submits "priya@acme.com"
+    Then 2 seconds after the press the page shows "Something went wrong. Please try again."
+    And the entry "priya@acme.com" stays in the field
+    And the visitor can submit again
+
+  @scenario:EMAIL-SUBMIT-010
+  @pending:OI-2
+  Scenario: The connection fails before 2 seconds have passed
+    Given the page cannot connect to the system
+    When the visitor submits "priya@acme.com"
+    Then the page shows "Something went wrong. Please try again." as soon as the connection fails
+    And the entry "priya@acme.com" stays in the field
+
+  @scenario:EMAIL-SUBMIT-011
+  @pending:G1
+  Scenario: A result that arrives after the error message is ignored
+    Given the visitor submitted "priya@acme.com" and no result arrived within 2 seconds
+    And the page shows "Something went wrong. Please try again."
+    When the result of that submission arrives
+    Then the page still shows "Something went wrong. Please try again."
+    And the entry "priya@acme.com" stays in the field
+
+  @scenario:EMAIL-SUBMIT-012
+  Scenario: Retry after a save that went through without an answer in time
+    Given the visitor submitted "priya@acme.com" and saw the error message after 2 seconds
+    And the submission record for "priya@acme.com" was saved
+    When the visitor submits "priya@acme.com" again
+    Then the page shows "This email has already been submitted."
+    And there is still one submission record for "priya@acme.com"
+
+  @scenario:EMAIL-SUBMIT-013
+  @pending:OI-1
+  Scenario: Pressing again while a submission is waiting does nothing
+    Given the visitor has submitted "priya@acme.com" and no message is showing yet
+    When the visitor presses the Enter button again
+    Then no second submission is sent
+    And the field cannot be changed until a message shows
+    And when the record is saved the page shows "Thank you. Your email has been submitted."
+
+  @scenario:EMAIL-SUBMIT-014
+  @pending:OI-2
+  Scenario: The previous message disappears when a new submission starts
+    Given the page shows "Please enter a valid email address."
+    When the visitor submits a corrected entry
+    Then the page shows no message until the new submission has a result
+
+  @scenario:EMAIL-SUBMIT-015
+  Scenario: A submitted email address goes nowhere else
+    Given "priya@acme.com" has no submission record
+    When the visitor submits "priya@acme.com"
+    Then one submission record is saved for "priya@acme.com"
+    And the email address is not sent to any person or other system
+
+  @scenario:EMAIL-SUBMIT-016
+  @pending:OI-2
+  Scenario: A failure is logged without the email address
+    Given the system cannot save submission records
+    When the visitor submits "priya@acme.com"
+    Then the failure is logged
+    And the log does not contain "priya@acme.com"
+
+  @scenario:EMAIL-SUBMIT-017
+  @pending:G2
+  Scenario Outline: Remove tabs and other whitespace around the entry
+    Given "priya@acme.com" has no submission record
+    When the visitor submits "<entry>"
+    Then one submission record is saved for "priya@acme.com" without the whitespace
+
+    Examples:
+      | entry                      |
+      | {tab}priya@acme.com        |
+      | priya@acme.com{tab}{space} |
+      | {nbsp}priya@acme.com       |
+```
+
+## Feature: Reject wrong or repeated entries
+
+```gherkin
+Feature: Reject wrong or repeated entries
+  Empty, invalid and repeated entries save nothing, and the visitor sees why.
+
+  @scenario:EMAIL-REJECT-001
+  Scenario Outline: Reject an empty entry
+    When the visitor submits "<entry>"
+    Then the page shows "Please enter your email address."
+    And the entry "<entry>" stays in the field
+    And no submission record is saved
+
+    Examples:
+      | entry          |
+      |                |
+      | {space}{space} |
+
+  @scenario:EMAIL-REJECT-002
+  Scenario Outline: Reject an entry that fails the format rule
+    When the visitor submits "<entry>"
+    Then the page shows "Please enter a valid email address."
+    And the entry "<entry>" stays in the field
+    And no submission record is saved
+
+    Examples:
+      | entry                             | reason                          |
+      | omar.acme.com                     | no "@"                          |
+      | omar@@acme.com                    | more than one "@"               |
+      | @acme.com                         | nothing before the "@"          |
+      | omar@                             | no domain                       |
+      | omar@acme                         | no dot in the domain            |
+      | omar@acme..com                    | empty part between dots         |
+      | omar@.com                         | empty first part of the domain  |
+      | omar@acme.com.                    | empty last part of the domain   |
+      | omar{space}ali@acme.com           | space inside                    |
+      | omar,ali@acme.com                 | comma                           |
+      | omar;ali@acme.com                 | semicolon                       |
+      | omar@acme.com,priya@acme.com      | two addresses with a comma      |
+      | omar@acme.com;priya@acme.com      | two addresses with a semicolon  |
+      | omar@acme.com{space}priya@acme.com | two addresses with a space    |
+
+  @scenario:EMAIL-REJECT-003
+  Scenario Outline: Accept an entry that just meets the format rule
+    Given "<entry>" has no submission record
+    When the visitor submits "<entry>"
+    Then one submission record is saved for "<entry>"
+    And the page shows "Thank you. Your email has been submitted."
+
+    Examples:
+      | entry                    | reason                              |
+      | a@b.c                    | shortest possible parts             |
+      | omar@mail.acme.co.uk     | several dots in the domain          |
+      | omar.ali+test@acme.com   | dot and plus sign before the "@"    |
+
+  @scenario:EMAIL-REJECT-004
+  @pending:G2
+  Scenario Outline: Treat tabs and other whitespace like spaces when rejecting
+    When the visitor submits "<entry>"
+    Then the page shows "<message>"
+    And no submission record is saved
+
+    Examples:
+      | entry                  | message                             |
+      | {tab}{nbsp}            | Please enter your email address.    |
+      | omar{tab}ali@acme.com  | Please enter a valid email address. |
+      | omar{nbsp}ali@acme.com | Please enter a valid email address. |
+
+  @scenario:EMAIL-REJECT-005
+  Scenario Outline: Show the page's own message instead of the browser's
+    When the visitor submits "<entry>"
+    Then the page shows "<message>"
+    And the browser shows no built-in validation message
+
+    Examples:
+      | entry     | message                             |
+      |           | Please enter your email address.    |
+      | omar@acme | Please enter a valid email address. |
+
+  @scenario:EMAIL-REJECT-006
+  Scenario: Correct a rejected entry and submit it
+    Given "omar@acme.com" has no submission record
+    And the visitor submitted "omar@acme" and saw "Please enter a valid email address."
+    When the visitor corrects the entry to "omar@acme.com" and submits it
+    Then one submission record is saved for "omar@acme.com"
+    And the page shows "Thank you. Your email has been submitted."
+
+  @scenario:EMAIL-REJECT-007
+  Scenario Outline: Reject an email address that is already stored
+    Given a submission record for "priya@acme.com" saved at 2026-12-23 09:30:00 UTC
+    When the visitor submits "<entry>"
+    Then the page shows "This email has already been submitted."
+    And the entry "<entry>" stays in the field
+    And there is still one submission record for that email address
+    And it still holds "priya@acme.com" and 2026-12-23 09:30:00 UTC
+
+    Examples:
+      | entry          |
+      | priya@acme.com |
+      | Priya@Acme.com |
+
+  @scenario:EMAIL-REJECT-008
+  Scenario: Two visitors submit the same new email address at the same time
+    Given "priya@acme.com" has no submission record
+    When one visitor submits "priya@acme.com" and another submits "PRIYA@acme.com" at the same time
+    Then one submission record is saved
+    And one visitor sees "Thank you. Your email has been submitted."
+    And the other visitor sees "This email has already been submitted."
+
+  @scenario:EMAIL-REJECT-009
+  Scenario Outline: Reject a wrong entry before looking up stored addresses
+    Given the system cannot look up submission records
+    When the visitor submits "<entry>"
+    Then the page shows "<message>"
+
+    Examples:
+      | entry     | message                             |
+      |           | Please enter your email address.    |
+      | omar@acme | Please enter a valid email address. |
+
+  @scenario:EMAIL-REJECT-010
+  Scenario: Pass the 10-submission test
+    Given there are no submission records
+    When these entries are submitted one after another:
+      | entry                        | message                                   |
+      | one@example.com              | Thank you. Your email has been submitted. |
+      | two@example.com              | Thank you. Your email has been submitted. |
+      | three@example.com            | Thank you. Your email has been submitted. |
+      | four@example.com             | Thank you. Your email has been submitted. |
+      | five@example.com             | Thank you. Your email has been submitted. |
+      | six@example.com              | Thank you. Your email has been submitted. |
+      | seven@example                | Please enter a valid email address.       |
+      | a@example.com, b@example.com | Please enter a valid email address.       |
+      |                              | Please enter your email address.          |
+      | ONE@example.com              | This email has already been submitted.    |
+    Then the page shows the listed message for each one within 2 seconds of its press
+    And the last 4 submissions save nothing new
+    And there are exactly 6 submission records
+    And the submission record for "one@example.com" is unchanged
+```
