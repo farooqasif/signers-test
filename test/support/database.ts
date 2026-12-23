@@ -23,6 +23,8 @@ export interface StoredRecord {
 
 /** A separate, migrated database on the test PostgreSQL. The application's role may only read and insert. */
 export class TestDatabase {
+  private readonly blockers = new Set<Client>();
+
   private constructor(
     readonly name: string,
     readonly appUrl: string,
@@ -48,8 +50,9 @@ export class TestDatabase {
     return database;
   }
 
-  /** Empties the table and gives the application back its rights. */
+  /** Releases every block, empties the table and gives the application back its rights. */
   async reset(): Promise<void> {
+    await this.releaseBlocks();
     await this.admin.query('TRUNCATE public.submission_records');
     await this.admin.query('GRANT SELECT, INSERT ON public.submission_records TO poc_app');
   }
@@ -90,10 +93,15 @@ export class TestDatabase {
     } else {
       await blocker.query('INSERT INTO public.submission_records VALUES ($1, $1, now())', [comparisonKey]);
     }
-    return async () => {
-      await blocker.query('ROLLBACK');
-      await blocker.end();
-    };
+    this.blockers.add(blocker);
+    return () => this.releaseBlocks();
+  }
+
+  private async releaseBlocks(): Promise<void> {
+    const open = [...this.blockers];
+    this.blockers.clear();
+    // Ending the connection rolls its transaction back.
+    await Promise.all(open.map((blocker) => blocker.end()));
   }
 
   /** The last statement of each application connection, if it started after the given time. */
@@ -136,6 +144,7 @@ export class TestDatabase {
   }
 
   async close(): Promise<void> {
+    await this.releaseBlocks();
     await this.admin.end();
   }
 }

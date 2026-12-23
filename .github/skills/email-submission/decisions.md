@@ -272,3 +272,19 @@ answers are the last four entries below.
 - Playwright's documentation lists Node 20 up to version 1.60 and no longer from 1.61.
 
 **Decision/Action:** NestJS 11 and Playwright 1.60. Revisit them when Node is upgraded.
+
+## The key-size limit is confirmed (ES2-03)
+
+**Asked:** How long can an address be before PostgreSQL refuses it as a key?
+
+**Findings:** Tested on PostgreSQL 18.7. An index entry holds at most 2704 bytes, and a larger one fails with the error code 54000. PostgreSQL compresses keys first, so a longer address with much repetition can still be saved.
+
+**Decision/Action:** No change: such an address gets the error message, as accepted in ES2-03. A repository test saves a 2,690-character random address and checks that a 6,000-character one is refused.
+
+## Scenario tags sit only on whole-scenario tests
+
+**Asked:** Which tests carry `[BDD:<ID>]`?
+
+**Findings:** The plan also put scenario tags on tests of single classes, which cannot show what the page does.
+
+**Decision/Action:** 35 scenarios are tested in a real browser against the compiled application and a real PostgreSQL. EMAIL-SUBMIT-006 (fixed server clock) and EMAIL-REJECT-011 (requests the page would not send) are tested over HTTP. Tests of single classes name the business rule instead.
