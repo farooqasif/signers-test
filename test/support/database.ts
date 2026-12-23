@@ -122,6 +122,18 @@ export class TestDatabase {
     throw new Error(`Fewer than ${count} saves started`);
   }
 
+  /** Waits until PostgreSQL runs no statement for the application any more. */
+  async waitUntilIdle(limitMs: number): Promise<void> {
+    for (const end = Date.now() + limitMs; Date.now() < end; ) {
+      const { rows } = await this.admin.query(
+        `SELECT 1 FROM pg_stat_activity WHERE datname = $1 AND usename = 'poc_app' AND state = 'active'`,
+        [this.name],
+      );
+      if (rows.length === 0) return;
+    }
+    throw new Error('PostgreSQL is still running a statement for the application');
+  }
+
   /** What this database, and no other on the server, wrote to the server log. */
   async ownLog(): Promise<string> {
     const lines = (await this.serverLog()).split('\n');

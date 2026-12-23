@@ -119,6 +119,9 @@ describe('SequelizeSubmissionRecordRepository on a real PostgreSQL', () => {
     const start = performance.now();
     const code = await codeOf(repository.saveIfNew(record('priya@acme.com')));
     const elapsed = performance.now() - start;
+    // The client can give up just before the server does. The block stays until the server has
+    // stopped the statement by itself; otherwise the save could still go through.
+    await database.waitUntilIdle(500);
     await release();
     // The server's statement_timeout and the client's query_timeout are both 2 seconds.
     expect(['57014', 'UNKNOWN']).toContain(code);
