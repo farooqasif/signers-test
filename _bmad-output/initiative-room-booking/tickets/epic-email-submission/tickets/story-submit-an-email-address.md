@@ -122,12 +122,17 @@ Feature: Submit an email address
     And there is still one submission record for "priya@acme.com"
 
   @scenario:EMAIL-SUBMIT-013
-  Scenario: Pressing again while a submission is waiting does nothing
+  Scenario Outline: Pressing again while a submission is waiting does nothing
     Given the visitor has submitted "priya@acme.com" and no message is showing yet
-    When the visitor presses the Enter button again
+    When the visitor presses <control> again
     Then no second submission is sent
     And the field cannot be changed until a message shows
     And when the record is saved the page shows "Thank you. Your email has been submitted."
+
+    Examples:
+      | control                                           |
+      | the Enter button                                  |
+      | the keyboard Enter key while the field has focus  |
 
   @scenario:EMAIL-SUBMIT-014
   Scenario: The previous message disappears when a new submission starts
@@ -143,11 +148,17 @@ Feature: Submit an email address
     And the email address is not sent to any person or other system
 
   @scenario:EMAIL-SUBMIT-016
-  Scenario: A failure is logged without the email address
-    Given the system cannot save submission records
+  Scenario Outline: A failure is logged without the email address
+    Given the system cannot <action> submission records
     When the visitor submits "priya@acme.com"
-    Then the failure is logged
+    Then one failure is logged with the step "<step>"
+    And the log entry holds only the time, the step, an error code and a random request ID
     And the log does not contain "priya@acme.com"
+
+    Examples:
+      | action  | step   |
+      | look up | lookup |
+      | save    | save   |
 
   @scenario:EMAIL-SUBMIT-017
   Scenario Outline: Remove tabs and other whitespace around the entry
@@ -160,6 +171,7 @@ Feature: Submit an email address
       | {tab}priya@acme.com        |
       | priya@acme.com{tab}{space} |
       | {nbsp}priya@acme.com       |
+      | {bom}priya@acme.com        |
 
   @scenario:EMAIL-SUBMIT-018
   Scenario Outline: No log holds a submitted entry or email address
@@ -182,6 +194,84 @@ Feature: Submit an email address
     When the visitor submits "priya@acme.com"
     And the system saves the submission record for "priya@acme.com"
     Then the page shows "Something went wrong. Please try again." as soon as the connection drops
+    And the entry "priya@acme.com" stays in the field
+    When the visitor submits "priya@acme.com" again
+    Then the page shows "This email has already been submitted."
+    And there is still one submission record for "priya@acme.com"
+
+  @scenario:EMAIL-SUBMIT-020
+  Scenario Outline: A failing database step leaves no address in any log
+    Given the database is set up as the specification requires
+    And the database will <failure>
+    When the visitor submits "Priya@Acme.com"
+    Then the page shows "Something went wrong. Please try again."
+    And no log written by the page, the system or the database contains "Priya@Acme.com"
+    And no log contains "priya@acme.com"
+
+    Examples:
+      | failure                                  |
+      | refuse the duplicate check with an error |
+      | refuse the save with an error            |
+      | stop the save because it takes too long  |
+
+  @scenario:EMAIL-SUBMIT-021
+  Scenario: A late result does not affect a newer submission
+    Given the visitor submitted "priya@acme.com" and saw the error message after 2 seconds
+    And the visitor changed the entry to "omar@acme.com" and submitted it
+    And the second submission is still waiting
+    When the result "saved" of the first submission arrives
+    Then the page shows no message
+    And the entry "omar@acme.com" stays in the field, which is still locked
+    When the result "duplicate" of the second submission arrives in time
+    Then the page shows "This email has already been submitted."
+    And the entry "omar@acme.com" stays in the field
+
+  @scenario:EMAIL-SUBMIT-022
+  Scenario Outline: The entry never appears in a URL
+    Given <script state>
+    And the visitor has typed "priya@acme.com"
+    When the visitor presses the Enter button
+    Then no URL requested by the browser contains "priya" or "acme.com"
+
+    Examples:
+      | script state                      |
+      | the page's script has loaded      |
+      | the page's script failed to load  |
+
+  @scenario:EMAIL-SUBMIT-023
+  Scenario Outline: The system stops waiting for a slow database
+    Given the database does not answer the <step>
+    When the system receives the entry "priya@acme.com"
+    Then 2 seconds later the result is failed
+    And no further database step starts for that submission
+    And one failure is logged with the step "<step>" and the code "TIMEOUT"
+
+    Examples:
+      | step   |
+      | lookup |
+      | save   |
+
+  @scenario:EMAIL-SUBMIT-024
+  Scenario Outline: The field can be used again when a message shows
+    Given the visitor submitted an entry with the keyboard Enter key
+    When the page shows "<message>"
+    Then the field can be changed
+    And the field still has focus
+    And pressing the keyboard Enter key submits the entry in the field
+
+    Examples:
+      | message                                   |
+      | Thank you. Your email has been submitted. |
+      | Please enter a valid email address.       |
+      | This email has already been submitted.    |
+      | Something went wrong. Please try again.   |
+
+  @scenario:EMAIL-SUBMIT-025
+  Scenario: The record is saved but the database's reply is lost
+    Given "priya@acme.com" has no submission record
+    And the database will save the record but its reply will not reach the system
+    When the visitor submits "priya@acme.com"
+    Then the page shows "Something went wrong. Please try again."
     And the entry "priya@acme.com" stays in the field
     When the visitor submits "priya@acme.com" again
     Then the page shows "This email has already been submitted."

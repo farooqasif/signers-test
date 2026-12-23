@@ -74,11 +74,13 @@ Feature: Reject wrong or repeated entries
       | a@b.c                    | shortest possible parts             |
       | omar@mail.acme.co.uk     | several dots in the domain          |
       | omar.ali+test@acme.com   | dot and plus sign before the "@"    |
+      | omar{zwsp}ali@acme.com   | a zero-width space is not whitespace |
 
   @scenario:EMAIL-REJECT-004
   Scenario Outline: Treat tabs and other whitespace like spaces when rejecting
     When the visitor submits "<entry>"
     Then the page shows "<message>"
+    And the entry "<entry>" stays in the field unchanged
     And no submission record is saved
 
     Examples:
@@ -158,6 +160,29 @@ Feature: Reject wrong or repeated entries
     And the last 4 submissions save nothing new
     And there are exactly 6 submission records
     And the submission record for "one@example.com" is unchanged
+
+  @scenario:EMAIL-REJECT-011
+  Scenario Outline: Refuse a request the page would not send
+    When the system receives a request with <content>
+    Then the system answers with the error status <status> and an empty body
+    And no submission record is saved
+    And one failure is logged with the step "request" and the code "<status>"
+    And no log contains any part of the request's content
+
+    Examples:
+      | content                                  | status |
+      | text that is not valid JSON              | 400    |
+      | JSON without an entry                    | 400    |
+      | a number instead of a text entry         | 400    |
+      | an empty value instead of a text entry   | 400    |
+      | more than 100 KB                         | 413    |
+
+  @scenario:EMAIL-REJECT-012
+  Scenario: An entry too large for one request
+    When the visitor submits an entry larger than 100 KB
+    Then the page shows "Something went wrong. Please try again."
+    And the entry stays in the field
+    And no submission record is saved
 ```
 
 ## Verification
