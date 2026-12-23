@@ -20,7 +20,7 @@
       "domainId": "email-collection",
       "classification": "GENERIC",
       "role": "PRIMARY",
-      "lifecycle": "IMPLEMENTED",
+      "lifecycle": "VERIFIED",
       "purpose": "Let a visitor enter an email address on one page, submit it, and have it saved reliably. This context owns the checks on the entry, the submission record and the message the visitor sees. It exists to prove this basic flow only.",
       "owns": ["Trimming of the entry", "Format rule", "One record per address ignoring case", "Submission record", "Result of each submission", "Page messages", "2-second limit"],
       "doesNotOwn": ["Room booking", "Visitor identity", "Mailbox checks", "Sending emails", "Declaring the POC ended (PM)"],
@@ -71,7 +71,7 @@
         }
       ],
       "acls": [],
-      "nextSkill": "bc-review (full)",
+      "nextSkill": "none now; bc-enhancement for the open items below",
       "blockers": [],
       "transitions": [
         {
@@ -136,6 +136,13 @@
           "to": "IMPLEMENTED",
           "evidence": "`docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md` signed by Badar (Tech lead)",
           "actor": "`bc-implementation` session"
+        },
+        {
+          "date": "2026-12-24",
+          "from": "IMPLEMENTED",
+          "to": "VERIFIED",
+          "evidence": "`docs/verification/bc-reviews/email-submission/2026-12-23-full.md` approved by Badar (Tech lead)",
+          "actor": "`bc-review` session"
         }
       ],
       "gates": [
@@ -318,6 +325,24 @@
           "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
           "signedBy": null,
           "date": "2026-12-23"
+        },
+        {
+          "transition": "IMPLEMENTED -> VERIFIED",
+          "gate": "GATE-VER-REPORT",
+          "kind": "H",
+          "result": "PASS",
+          "evidence": "`docs/verification/bc-reviews/email-submission/2026-12-23-full.md`, `blocking_findings: 0`. Asked in the main pipeline session: \"As tech lead, do you approve the full review report for Email Submission (PASS, 0 blocking findings, with the CI gap as non-blocking) and the suggested handling of its findings?\"; reply: \"YES APPROVED\". `team.mjs check --role tech-lead` passed as badarmaqsood",
+          "signedBy": "Badar (Tech lead)",
+          "date": "2026-12-24"
+        },
+        {
+          "transition": "IMPLEMENTED -> VERIFIED",
+          "gate": "GATE-PROJ-SYNC",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
+          "signedBy": null,
+          "date": "2026-12-24"
         }
       ],
       "openItems": [
@@ -368,58 +393,79 @@
           "item": "An entry over 100 KB gets the error message even if it is empty or invalid, which differs from REQ-07 and REQ-08 in this extreme case (spec review ES-04)",
           "owner": "Farooq (PM)",
           "disposition": "Resolved 2026-12-23: Farooq (PM) accepted the 100 KB technical limit; no PRD change. `decisions.md`; spec BR-24, EMAIL-REJECT-012"
+        },
+        {
+          "id": "OI-7",
+          "item": "Run the hGATE checks and the tests in CI on `master` (full review ES3-10)",
+          "owner": "Badar (Tech lead)",
+          "disposition": "Open: next change"
+        },
+        {
+          "id": "OI-8",
+          "item": "Check HTTPS and the PostgreSQL log settings on the real server, and record the results in this repository (full review ES3-07)",
+          "owner": "Badar (Tech lead)",
+          "disposition": "Open: before the first real address"
+        },
+        {
+          "id": "OI-9",
+          "item": "Name who checks the six browsers (REQ-15), and record the results in this repository (full review ES3-07)",
+          "owner": "Farooq (PM)",
+          "disposition": "Open: before QA sign-off"
+        },
+        {
+          "id": "OI-10",
+          "item": "Add the built behaviour to the specification (full review ES3-01, ES3-03, ES3-04, ES3-05, ES3-08)",
+          "owner": "Badar (Tech lead)",
+          "disposition": "Open: wording only"
+        },
+        {
+          "id": "OI-11",
+          "item": "Add a test of recovery after a database restart (full review ES3-09)",
+          "owner": "Badar (Tech lead)",
+          "disposition": "Open: later"
         }
       ],
       "gateStatus": {
-        "transition": "IMPLEMENTING -> IMPLEMENTED",
+        "transition": "IMPLEMENTED -> VERIFIED",
         "required": [
           {
-            "gate": "GATE-IMPL-BDD",
-            "kind": "D",
-            "result": "PASS",
-            "date": "2026-12-23",
-            "satisfied": true
-          },
-          {
-            "gate": "GATE-IMPL-SIGNOFF",
+            "gate": "GATE-VER-REPORT",
             "kind": "H",
             "result": "PASS",
-            "date": "2026-12-23",
+            "date": "2026-12-24",
             "satisfied": true
           },
           {
             "gate": "GATE-PROJ-SYNC",
             "kind": "D",
             "result": "PASS",
-            "date": "2026-12-23",
+            "date": "2026-12-24",
             "satisfied": true
           }
         ],
-        "optional": [
-          {
-            "gate": "GATE-IMPL-PROPS",
-            "kind": "H",
-            "result": "PASS",
-            "date": "2026-12-23",
-            "satisfied": true
-          }
-        ],
-        "satisfied": 3,
-        "total": 3,
+        "optional": [],
+        "satisfied": 2,
+        "total": 2,
         "valid": true
       },
       "stats": {
         "rules": 26,
         "features": 2,
         "scenarios": 37,
-        "decisions": 31,
+        "decisions": 32,
         "properties": 0,
         "acls": 0,
         "ports": 4,
-        "openItems": 0,
+        "openItems": 5,
         "openGaps": 0
       },
       "signoffs": [
+        {
+          "kind": "review",
+          "file": "docs/verification/bc-reviews/email-submission/2026-12-23-full.md",
+          "date": "2026-12-23",
+          "outcome": "PASS"
+        },
         {
           "kind": "review",
           "file": "docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md",
@@ -465,7 +511,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 81,
+          "line": 85,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: a late result is ignored. Farooq (PM) confirmed it; PRD v1.3.0 REQ-27 (commit 4ea4123); spec BR-19, EMAIL-SUBMIT-011"
@@ -487,7 +533,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 82,
+          "line": 86,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: tabs and other whitespace count as spaces. Farooq (PM) confirmed it; PRD v1.3.0 REQ-06 and REQ-19 (commit 4ea4123); spec BR-21, EMAIL-SUBMIT-017, EMAIL-REJECT-004"

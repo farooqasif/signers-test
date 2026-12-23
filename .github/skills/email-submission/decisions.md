@@ -288,3 +288,19 @@ answers are the last four entries below.
 **Findings:** The plan also put scenario tags on tests of single classes, which cannot show what the page does.
 
 **Decision/Action:** 35 scenarios are tested in a real browser against the compiled application and a real PostgreSQL. EMAIL-SUBMIT-006 (fixed server clock) and EMAIL-REJECT-011 (requests the page would not send) are tested over HTTP. Tests of single classes name the business rule instead.
+
+## How the full review's findings are handled
+
+**Asked:** Does the tech lead approve the full review report, and how are its 11 findings handled?
+
+**Findings:** `docs/verification/bc-reviews/email-submission/2026-12-23-full.md`: PASS, 0 blocking, 3 Medium, 8 Low.
+
+**Decision/Action:** Badar (Tech lead) approved the report and this handling on 2026-12-24 in the main pipeline session ("YES APPROVED"; `team.mjs check --role tech-lead` passed as badarmaqsood).
+
+- **ES3-10:** the CI gap does not block `VERIFIED`: it is a project setup gap, and the same checks pass locally. It is fixed next as a separate change (OI-7).
+- **ES3-07:** Badar owns the HTTPS and PostgreSQL log checks. Farooq (PM) is asked to name who checks the six browsers. The results are recorded in this repository (OI-8, OI-9).
+- **ES3-08:** how framework errors and crashes stay free of addresses is added to the specification (OI-10).
+- **ES3-06:** accepted as a technical limit. An entry with U+0000 or an unpaired surrogate can be stored differently from what was typed, or wrongly count as a duplicate. No realistic address contains them.
+- **ES3-09:** a test of recovery after a database restart is added later (OI-11).
+- **ES3-01, ES3-03, ES3-04, ES3-05:** wording gaps, closed together with ES3-08 (OI-10).
+- **ES3-02, ES3-11:** already accepted. No action now.

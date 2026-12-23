@@ -1,15 +1,15 @@
 ---
 bounded_context: email-submission
 classification: Generic
-lifecycle: IMPLEMENTED
-last_updated: 2026-12-23
+lifecycle: VERIFIED
+last_updated: 2026-12-24
 ---
 
 # Email Submission Lifecycle Status
 
 ## Current State
 
-**Lifecycle:** `IMPLEMENTED`
+**Lifecycle:** `VERIFIED`
 
 **Evidence:**
 
@@ -25,12 +25,13 @@ last_updated: 2026-12-23
 - Second spec-only review PASS, 0 blocking findings: `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md`; `decisions.md` says how its findings are handled
 - Build plan approved by Badar (Tech lead) on 2026-12-23; Goal 3 declined. Both are recorded in `decisions.md`
 - BDD sign-off: `docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md`, verified revision ab37e5c
+- Full review PASS, 0 blocking findings: `docs/verification/bc-reviews/email-submission/2026-12-23-full.md`; `decisions.md` says how its findings are handled
 
 **Blockers:**
 
 - None
 
-**Recommended next skill:** `bc-review` (full)
+**Recommended next skill:** none now; `bc-enhancement` for the open items below
 
 ## Transition History
 
@@ -45,6 +46,7 @@ last_updated: 2026-12-23
 | 2026-12-23 | REFINED | SPEC_REVIEWED | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only-2.md` approved by Badar (Tech lead) | `bc-review` session |
 | 2026-12-23 | SPEC_REVIEWED | IMPLEMENTING | Build plan approved by Badar (Tech lead); `decisions.md`, "Badar approves the build plan" | `bc-implementation` session |
 | 2026-12-23 | IMPLEMENTING | IMPLEMENTED | `docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md` signed by Badar (Tech lead) | `bc-implementation` session |
+| 2026-12-24 | IMPLEMENTED | VERIFIED | `docs/verification/bc-reviews/email-submission/2026-12-23-full.md` approved by Badar (Tech lead) | `bc-review` session |
 
 ## Gate Evidence
 
@@ -73,6 +75,8 @@ Write gate rows before changing `lifecycle:`.
 | IMPLEMENTING -> IMPLEMENTED | GATE-IMPL-SIGNOFF | H | PASS | `docs/verification/bdd-signoffs/email-submission/2026-12-23-first-implementation.md`; verified revision ab37e5c | Badar (Tech lead) | 2026-12-23 |
 | IMPLEMENTING -> IMPLEMENTED | GATE-IMPL-PROPS | H | PASS | Goal 3 declined: `.github/skills/email-submission/decisions.md`, "Goal 3 is declined for the first build" | Badar (Tech lead) | 2026-12-23 |
 | IMPLEMENTING -> IMPLEMENTED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
+| IMPLEMENTED -> VERIFIED | GATE-VER-REPORT | H | PASS | `docs/verification/bc-reviews/email-submission/2026-12-23-full.md`, `blocking_findings: 0`. Asked in the main pipeline session: "As tech lead, do you approve the full review report for Email Submission (PASS, 0 blocking findings, with the CI gap as non-blocking) and the suggested handling of its findings?"; reply: "YES APPROVED". `team.mjs check --role tech-lead` passed as badarmaqsood | Badar (Tech lead) | 2026-12-24 |
+| IMPLEMENTED -> VERIFIED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-24 |
 
 ## Open Items
 
@@ -86,3 +90,8 @@ Write gate rows before changing `lifecycle:`.
 | OI-4 | Take the page offline before the test data is deleted at the end of the POC (REQ-23, spec review ES-10) | Farooq (PM) | Resolved 2026-12-23: Farooq (PM) declined the proposal. REQ-23 stays as it is (delete the submission records within 1 working day; no step to take the page offline first); no PRD change. `decisions.md`; `SKILL.md` Quality and Operational Requirements |
 | OI-5 | Accepted risk: anyone with the link can find out whether an address was submitted (REQ-09, REQ-16, spec review ES-11) | Farooq (PM) | Resolved 2026-12-23: Farooq (PM) accepted the risk for the POC; no PRD change. `decisions.md`; `SKILL.md` Accepted Risks |
 | OI-6 | An entry over 100 KB gets the error message even if it is empty or invalid, which differs from REQ-07 and REQ-08 in this extreme case (spec review ES-04) | Farooq (PM) | Resolved 2026-12-23: Farooq (PM) accepted the 100 KB technical limit; no PRD change. `decisions.md`; spec BR-24, EMAIL-REJECT-012 |
+| OI-7 | Run the hGATE checks and the tests in CI on `master` (full review ES3-10) | Badar (Tech lead) | Open: next change |
+| OI-8 | Check HTTPS and the PostgreSQL log settings on the real server, and record the results in this repository (full review ES3-07) | Badar (Tech lead) | Open: before the first real address |
+| OI-9 | Name who checks the six browsers (REQ-15), and record the results in this repository (full review ES3-07) | Farooq (PM) | Open: before QA sign-off |
+| OI-10 | Add the built behaviour to the specification (full review ES3-01, ES3-03, ES3-04, ES3-05, ES3-08) | Badar (Tech lead) | Open: wording only |
+| OI-11 | Add a test of recovery after a database restart (full review ES3-09) | Badar (Tech lead) | Open: later |
