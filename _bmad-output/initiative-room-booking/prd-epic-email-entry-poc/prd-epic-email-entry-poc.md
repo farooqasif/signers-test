@@ -3,7 +3,8 @@ title: "Email entry page POC"
 template: prd-epic
 label: "Epic PRD"
 version: 1.3.0
-status: draft
+status: final
+approved: "v1.3.0 (commit 4ea4123), approved by Tamer (Merit) on 2026-12-23"
 created: "2026-12-23"
 updated: "2026-12-23"
 sources:
@@ -11,6 +12,7 @@ sources:
   - ../../distill-sources/client-call-poc-request.txt
   - ../../distill-sources/tamer-answers-oq1-oq9.md
   - tech-lead-review-v1.2.0.md
+  - tech-lead-review-v1.3.0.md
 ---
 
 # Email entry page POC
@@ -226,7 +228,7 @@ No open questions remain. Tamer [answered all nine in writing](../../distill-sou
 
 ### Changes in v1.3.0
 
-The PM, Farooq Asif, confirmed these rules on 2026-12-23 while the email-submission specification was refined (draft spec commit 05c67cc). Tamer's answers did not cover them. v1.3.0 needs Tamer's approval before it becomes final.
+The PM, Farooq Asif, confirmed these rules on 2026-12-23 while the email-submission specification was refined (draft spec commit 05c67cc). Tamer's answers did not cover them. Badar approved v1.3.0 as tech lead ([review](tech-lead-review-v1.3.0.md)), and Tamer (Merit) approved it on a call on 2026-12-23.
 
 | Rule confirmed by the PM | Lands in |
 |---|---|
