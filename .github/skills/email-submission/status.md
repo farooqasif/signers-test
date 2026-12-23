@@ -1,7 +1,7 @@
 ---
 bounded_context: email-submission
 classification: Generic
-lifecycle: DISCOVERED
+lifecycle: REFINING
 last_updated: 2026-12-23
 ---
 
@@ -9,11 +9,12 @@ last_updated: 2026-12-23
 
 ## Current State
 
-**Lifecycle:** `DISCOVERED`
+**Lifecycle:** `REFINING`
 
 **Evidence:**
 
 - Confirmed in `docs/domain-map.md`
+- Refinement started from the approved PRD v1.2.0 (commit 6674a52)
 
 **Blockers:**
 
@@ -26,6 +27,7 @@ last_updated: 2026-12-23
 | Date | From | To | Evidence | Actor/session |
 |---|---|---|---|---|
 | 2026-12-23 | - | DISCOVERED | Confirmed domain exploration | `domain-exploration` session |
+| 2026-12-23 | DISCOVERED | REFINING | Refinement session started | `bc-refinement` session |
 
 ## Gate Evidence
 
@@ -36,6 +38,7 @@ Write gate rows before changing `lifecycle:`.
 |---|---|---|---|---|---|---|
 | - -> DISCOVERED | GATE-DISC-BOUNDARY | H | PASS | `email-submission` row in `docs/domain-map.md`; no relationships, as stated in `docs/context-map.md`. Reply to the final report, relayed by the main pipeline session: "yes, I confirm it as final, write the maps" | Badar (Tech lead) | 2026-12-23 |
 | - -> DISCOVERED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
+| DISCOVERED -> REFINING | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 
 ## Open Items
 
