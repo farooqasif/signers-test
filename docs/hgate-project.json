@@ -20,7 +20,7 @@
       "domainId": "email-collection",
       "classification": "GENERIC",
       "role": "PRIMARY",
-      "lifecycle": "REFINED",
+      "lifecycle": "SPEC_REVIEWED",
       "purpose": "Let a visitor enter an email address on one page, submit it, and have it saved reliably. This context owns the checks on the entry, the submission record and the message the visitor sees. It exists to prove this basic flow only.",
       "owns": ["Trimming of the entry", "Format rule", "One record per address ignoring case", "Submission record", "Result of each submission", "Page messages", "2-second limit"],
       "doesNotOwn": ["Room booking", "Visitor identity", "Mailbox checks", "Sending emails", "Declaring the POC ended (PM)"],
@@ -65,7 +65,7 @@
         }
       ],
       "acls": [],
-      "nextSkill": "bc-review (spec-only)",
+      "nextSkill": "bc-refinement, to settle the review findings before implementation",
       "blockers": [],
       "transitions": [
         {
@@ -88,6 +88,13 @@
           "to": "REFINED",
           "evidence": "Finished specification approved by Badar (Tech lead); business rules approved by Farooq Asif (PM) in `decisions.md`",
           "actor": "`bc-refinement` session"
+        },
+        {
+          "date": "2026-12-23",
+          "from": "REFINED",
+          "to": "SPEC_REVIEWED",
+          "evidence": "`docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md` approved by Badar (Tech lead)",
+          "actor": "`bc-review` session"
         }
       ],
       "gates": [
@@ -144,6 +151,24 @@
           "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
           "signedBy": null,
           "date": "2026-12-23"
+        },
+        {
+          "transition": "REFINED -> SPEC_REVIEWED",
+          "gate": "GATE-SREV-REPORT",
+          "kind": "H",
+          "result": "PASS",
+          "evidence": "`docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md`, `blocking_findings: 0`. Asked in the main pipeline session: \"As tech lead, do you approve the spec review report (PASS, 0 blocking findings)\"; reply: \"yes\". `team.mjs check --role tech-lead` passed as badarmaqsood",
+          "signedBy": "Badar (Tech lead)",
+          "date": "2026-12-23"
+        },
+        {
+          "transition": "REFINED -> SPEC_REVIEWED",
+          "gate": "GATE-PROJ-SYNC",
+          "kind": "D",
+          "result": "PASS",
+          "evidence": "`npm run project:sync` then `npm run project:check`: in-sync, exit 0",
+          "signedBy": null,
+          "date": "2026-12-23"
         }
       ],
       "openItems": [
@@ -173,17 +198,10 @@
         }
       ],
       "gateStatus": {
-        "transition": "REFINING -> REFINED",
+        "transition": "REFINED -> SPEC_REVIEWED",
         "required": [
           {
-            "gate": "GATE-REF-SPEC",
-            "kind": "D",
-            "result": "PASS",
-            "date": "2026-12-23",
-            "satisfied": true
-          },
-          {
-            "gate": "GATE-REF-APPROVAL",
+            "gate": "GATE-SREV-REPORT",
             "kind": "H",
             "result": "PASS",
             "date": "2026-12-23",
@@ -198,8 +216,8 @@
           }
         ],
         "optional": [],
-        "satisfied": 3,
-        "total": 3,
+        "satisfied": 2,
+        "total": 2,
         "valid": true
       },
       "stats": {
@@ -213,7 +231,14 @@
         "openItems": 0,
         "openGaps": 0
       },
-      "signoffs": [],
+      "signoffs": [
+        {
+          "kind": "review",
+          "file": "docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md",
+          "date": "2026-12-23",
+          "outcome": "PASS"
+        }
+      ],
       "sources": {
         "skill": ".github/skills/email-submission/SKILL.md",
         "domainModel": ".github/skills/email-submission/domain-model.md",
@@ -240,7 +265,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 54,
+          "line": 58,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: a late result is ignored. Farooq (PM) confirmed it; PRD v1.3.0 REQ-27 (commit 4ea4123); spec BR-19, EMAIL-SUBMIT-011"
@@ -262,7 +287,7 @@
         },
         {
           "file": ".github/skills/email-submission/status.md",
-          "line": 55,
+          "line": 59,
           "bc": "email-submission",
           "owner": "Badar (Tech lead)",
           "disposition": "Resolved 2026-12-23: tabs and other whitespace count as spaces. Farooq (PM) confirmed it; PRD v1.3.0 REQ-06 and REQ-19 (commit 4ea4123); spec BR-21, EMAIL-SUBMIT-017, EMAIL-REJECT-004"

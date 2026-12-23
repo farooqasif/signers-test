@@ -1,7 +1,7 @@
 ---
 bounded_context: email-submission
 classification: Generic
-lifecycle: REFINED
+lifecycle: SPEC_REVIEWED
 last_updated: 2026-12-23
 ---
 
@@ -9,7 +9,7 @@ last_updated: 2026-12-23
 
 ## Current State
 
-**Lifecycle:** `REFINED`
+**Lifecycle:** `SPEC_REVIEWED`
 
 **Evidence:**
 
@@ -18,12 +18,13 @@ last_updated: 2026-12-23
 - Refinement started from the approved PRD v1.2.0 (commit 6674a52)
 - Spec updated to the approved PRD v1.3.0 (commit 4ea4123; tech lead approval b32e24d; client approval 8c661b0): G1, G2, OI-1 and OI-2 resolved, and the two notes in `tech-lead-review-v1.3.0.md` folded in
 - Business rules approved by Farooq Asif (PM) and the finished specification approved by Badar (Tech lead) on 2026-12-23
+- Spec-only review PASS, 0 blocking findings: `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md`
 
 **Blockers:**
 
 - None
 
-**Recommended next skill:** `bc-review` (spec-only)
+**Recommended next skill:** `bc-refinement`, to settle the review findings before implementation
 
 ## Transition History
 
@@ -32,6 +33,7 @@ last_updated: 2026-12-23
 | 2026-12-23 | - | DISCOVERED | Confirmed domain exploration | `domain-exploration` session |
 | 2026-12-23 | DISCOVERED | REFINING | Refinement session started | `bc-refinement` session |
 | 2026-12-23 | REFINING | REFINED | Finished specification approved by Badar (Tech lead); business rules approved by Farooq Asif (PM) in `decisions.md` | `bc-refinement` session |
+| 2026-12-23 | REFINED | SPEC_REVIEWED | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md` approved by Badar (Tech lead) | `bc-review` session |
 
 ## Gate Evidence
 
@@ -46,6 +48,8 @@ Write gate rows before changing `lifecycle:`.
 | REFINING -> REFINED | GATE-REF-SPEC | D | PASS | `npm run verify:spec -- --bc email-submission`: verify-spec OK (refinement), exit 0 | - | 2026-12-23 |
 | REFINING -> REFINED | GATE-REF-APPROVAL | H | PASS | Approved files: `.github/skills/email-submission/SKILL.md`, `.github/skills/email-submission/domain-model.md`, `.github/skills/email-submission/bdd-scenarios.md`, `.github/skills/email-submission/decisions.md`, as of commit 94656b2; only outdated draft and waiting notes were removed afterwards. Asked in the main pipeline session: "As tech lead, do you approve these four files as the finished spec for Email Submission"; reply: "yes approved". `team.mjs check --role tech-lead` passed as badarmaqsood | Badar (Tech lead) | 2026-12-23 |
 | REFINING -> REFINED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
+| REFINED -> SPEC_REVIEWED | GATE-SREV-REPORT | H | PASS | `docs/verification/bc-reviews/email-submission/2026-12-23-spec-only.md`, `blocking_findings: 0`. Asked in the main pipeline session: "As tech lead, do you approve the spec review report (PASS, 0 blocking findings)"; reply: "yes". `team.mjs check --role tech-lead` passed as badarmaqsood | Badar (Tech lead) | 2026-12-23 |
+| REFINED -> SPEC_REVIEWED | GATE-PROJ-SYNC | D | PASS | `npm run project:sync` then `npm run project:check`: in-sync, exit 0 | - | 2026-12-23 |
 
 ## Open Items
 
