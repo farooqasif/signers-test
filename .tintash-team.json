@@ -6,13 +6,19 @@
   },
   "techLead": {
     "name": "Badar",
-    "email": "badar@tintash.com"
+    "email": "badar@tintash.com",
+    "github": "badarmaqsood"
   },
   "history": [
     {
       "date": "2026-12-23",
       "by": "farooqasif",
       "change": "team named: PM Farooq Asif <farooq@tintash.com> (GitHub: farooqasif), tech lead Badar <badar@tintash.com>"
+    },
+    {
+      "date": "2026-12-23",
+      "by": "badarmaqsood",
+      "change": "GitHub account badarmaqsood linked to Tech lead"
     }
   ]
 }
