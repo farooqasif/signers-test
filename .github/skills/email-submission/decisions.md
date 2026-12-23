@@ -166,3 +166,19 @@ REQ-19, REQ-27 to REQ-31); `status.md` records how each was resolved.
 **Findings:** A disabled field cannot have the focus; a read-only field can ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly)).
 
 **Decision/Action:** Read-only, so the visitor can correct the entry and press the keyboard Enter key again without clicking. EMAIL-SUBMIT-024 covers it.
+
+## HTTPS is required and there is no rate limit
+
+**Asked:** Does the POC need HTTPS and a limit on how many requests one visitor can send (second review, ES-08)?
+
+**Findings:** The page sends personal data. It is internal and shared by link, and the PRD excludes CAPTCHA.
+
+**Decision/Action:** Badar (Tech lead) agreed on 2026-12-23: the page and `POST /submissions` are served only over HTTPS wherever the POC is hosted, and there is no rate limit. This is a hosting requirement with no scenario.
+
+## The 2-second error counts as on time
+
+**Asked:** The error for a missing result appears when 2 seconds have passed, so strictly a moment later than "within 2 seconds" (REQ-14, REQ-24; second review, ES-07). Is that acceptable?
+
+**Findings:** REQ-24 asks for the error only after 2 seconds without a result, so it cannot appear earlier.
+
+**Decision/Action:** Badar (Tech lead) agreed on 2026-12-23 that this error counts as on time. Farooq (PM) sees this reading of REQ-14 when approving the updated business rules.
