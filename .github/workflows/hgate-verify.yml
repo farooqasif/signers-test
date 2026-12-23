@@ -20,7 +20,7 @@ name: hgate-verify
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [master]
 
 jobs:
   hgate-verify:
@@ -75,6 +75,8 @@ jobs:
           path: .hgate/status.json
           if-no-files-found: ignore
       # Keep your normal unit tests as a separate step or job.
+      - name: Install the test browser
+        run: npm run test:install-browser -- --with-deps
       - run: npm test
       - name: Tickets match the scenarios
         run: npm run --silent verify:tickets
