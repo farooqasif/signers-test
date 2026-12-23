@@ -3,7 +3,8 @@ title: "Email entry page POC"
 template: prd-epic
 label: "Epic PRD"
 version: 1.2.0
-status: draft
+status: final
+approved: "v1.2.0 (commit 6674a52), approved by Tamer (Merit) on 2026-12-23"
 created: "2026-12-23"
 updated: "2026-12-23"
 sources:
