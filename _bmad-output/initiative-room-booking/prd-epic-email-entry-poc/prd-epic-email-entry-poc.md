@@ -2,9 +2,8 @@
 title: "Email entry page POC"
 template: prd-epic
 label: "Epic PRD"
-version: 1.2.0
-status: final
-approved: "v1.2.0 (commit 6674a52), approved by Tamer (Merit) on 2026-12-23"
+version: 1.3.0
+status: draft
 created: "2026-12-23"
 updated: "2026-12-23"
 sources:
@@ -21,17 +20,17 @@ sources:
 - [Context](#context): purpose, who uses it, what is out, the pass test
 - [Invariants](#invariants): binding rules
 - [Journeys and flows](#journeys-and-flows): submit, correct, duplicate, failure
-- [Requirements](#requirements): REQ-01 to REQ-26
+- [Requirements](#requirements): REQ-01 to REQ-31
 - [Rules, edge cases and failure modes](#rules-edge-cases-and-failure-modes): the order of checks and each message
 - [Instrumentation](#instrumentation): how the pass test is run and read
 - [Seams](#seams): the database table
 - [Product specifics](#product-specifics): messages and branding
 - [Chunky story slice map](#chunky-story-slice-map): two stories and REQ coverage
-- [Open questions](#open-questions): all answered; decisions log
+- [Open questions](#open-questions): all answered; decisions log; v1.3.0 changes
 
 ## Context
 
-**Source:** a call between Farooq (Tintash) and Tamer (client), distilled in [client-call-poc-request.md](../../notes/client-call-poc-request.md), plus [Tamer's written answers](../../distill-sources/tamer-answers-oq1-oq9.md) to the nine follow-up questions. Badar's [tech lead review](tech-lead-review-v1.2.0.md) asked for the revisions in REQ-15, REQ-22 to REQ-26. There is no parent PRD.
+**Source:** a call between Farooq (Tintash) and Tamer (client), distilled in [client-call-poc-request.md](../../notes/client-call-poc-request.md), plus [Tamer's written answers](../../distill-sources/tamer-answers-oq1-oq9.md) to the nine follow-up questions. Badar's [tech lead review](tech-lead-review-v1.2.0.md) asked for the revisions in REQ-15, REQ-22 to REQ-26. Version 1.3.0 adds seven rules the PM confirmed on 2026-12-23 while the email-submission specification was refined (REQ-06, REQ-19 and REQ-27 to REQ-31; see [Open questions](#open-questions)). There is no parent PRD.
 
 **Initiative placement.** The PM placed this POC under the Room booking initiative for administrative reasons only. The POC has no room-booking behaviour.
 
@@ -53,7 +52,8 @@ sources:
 - *page*: what the visitor sees and uses (fields, button, messages).
 - *system*: what checks and stores entries behind the page.
 - *entry*: what the visitor typed.
-- *email address*: an entry after its leading and trailing spaces are removed.
+- *email address*: an entry after its leading and trailing whitespace is removed.
+- *whitespace*: spaces, tabs and any other blank characters. Wherever this document says "spaces" about an entry, it means whitespace.
 - *submission record*: one saved email address with its submission date and time.
 - *Enter button*: the button labelled "Enter".
 
@@ -88,11 +88,11 @@ sources:
 
 ### Alternate flow — the system cannot check or save, or does not answer
 
-If the system cannot check for a duplicate or cannot save the record, or no result reaches the page within 2 seconds, the visitor's entry stays in the field and they see "Something went wrong. Please try again." (REQ-12, REQ-24). If the save did go through, a retry shows "This email has already been submitted." (REQ-09).
+If the system cannot check for a duplicate or cannot save the record, or no result reaches the page within 2 seconds, the visitor's entry stays in the field and they see "Something went wrong. Please try again." (REQ-12, REQ-24). If the page cannot reach the system at all, that message shows at once, without waiting the 2 seconds (REQ-29). A result that arrives after the message is showing is ignored (REQ-27). If the save did go through, a retry shows "This email has already been submitted." (REQ-09).
 
 ```mermaid
 flowchart TD
-  A[Visitor submits entry] --> B[Remove leading and trailing spaces]
+  A[Visitor submits entry] --> B[Remove leading and trailing whitespace]
   B --> C{Empty?}
   C -- yes --> E1["Please enter your email address. (entry kept)"]
   C -- no --> D{Valid single-address format?}
@@ -113,7 +113,7 @@ flowchart TD
 - **REQ-03 — Enter button:** The page shall show one button labelled "Enter" below the input field. [ASSUMPTION: "below" follows the call's "enter button below it".]
 - **REQ-04 — Submit by button:** When the visitor presses the Enter button, the page shall submit the entry.
 - **REQ-05 — Submit by keyboard:** When the visitor presses the keyboard Enter key while the input field has focus, the page shall submit the entry. [ASSUMPTION: the key acts only while the field has focus.]
-- **REQ-06 — Trim the entry:** When the system receives an entry, the system shall remove the spaces at the start and end of the entry before it checks the entry.
+- **REQ-06 — Trim the entry:** When the system receives an entry, the system shall remove the whitespace (spaces, tabs and other blank characters) at the start and end of the entry before it checks the entry.
 - **REQ-07 — Empty entry:** IF the entry is empty after spaces are removed, THEN the page shall show "Please enter your email address." and keep the entry in the field.
 - **REQ-08 — Invalid format:** IF the email address does not meet the format rule in REQ-19, THEN the page shall show "Please enter a valid email address." and keep the entry in the field.
 - **REQ-09 — Duplicate message:** IF the email address matches a stored email address without regard to upper and lower case, THEN the page shall show "This email has already been submitted." and keep the entry in the field. [ASSUMPTION: the entry stays in the field, as for the other rejected cases.]
@@ -122,11 +122,11 @@ flowchart TD
 - **REQ-12 — Check or save failure:** IF the system cannot check for a stored email address or cannot save the submission record, THEN the page shall keep the entry in the field and show "Something went wrong. Please try again."
 - **REQ-13 — Same page:** The page shall show every result message on the same page, without going to another page.
 - **REQ-14 (OKR-1) — Response time:** When the visitor presses the Enter button or the Enter key, the page shall show the result message within 2 seconds of that press.
-- **REQ-15 — Browsers:** The page shall meet REQ-01 to REQ-14, REQ-20 and REQ-24 in the latest stable Chrome, Safari, Firefox and Edge on desktop, Safari on iOS, and Chrome on Android. [ASSUMPTION: this set is what "current desktop and mobile browsers" means.]
+- **REQ-15 — Browsers:** The page shall meet REQ-01 to REQ-14, REQ-20, REQ-24 and REQ-27 to REQ-30 in the latest stable Chrome, Safari, Firefox and Edge on desktop, Safari on iOS, and Chrome on Android. [ASSUMPTION: this set is what "current desktop and mobile browsers" means.]
 - **REQ-16 — No sign-in:** The page shall accept submissions from anyone who has the link, without sign-in.
 - **REQ-17 — No save on rejection:** IF the entry is empty, fails the format rule, or matches a stored email address, THEN the system shall not save a submission record.
 - **REQ-18 — Original record kept:** IF the email address matches a stored email address, THEN the system shall keep the stored submission record unchanged.
-- **REQ-19 — Format rule:** The system shall accept an email address as valid only when it has exactly one "@", at least one character before the "@", a domain after the "@" that contains at least one dot and no empty part between dots, and no spaces, commas or semicolons. [ASSUMPTION: the simplest rule that matches the client's example "name@example.com". An entry that holds more than one address fails this rule, as the client requires.]
+- **REQ-19 — Format rule:** The system shall accept an email address as valid only when it has exactly one "@", at least one character before the "@", a domain after the "@" that contains at least one dot, does not start or end with a dot, and has no empty part between dots, and no whitespace (spaces, tabs or other blank characters), commas or semicolons. For example, "omar@.com" and "omar@acme.com." are invalid. [ASSUMPTION: the simplest rule that matches the client's example "name@example.com". An entry that holds more than one address fails this rule, as the client requires.]
 - **REQ-20 — Page messages only:** The page shall show the messages in this document instead of the browser's built-in validation messages.
 - **REQ-21 — Simultaneous duplicates:** IF two submissions of the same new email address arrive at the same time, THEN the system shall save one submission record.
 - **REQ-22 (OKR-1) — Pass test, records:** When the dev team runs the pass test against an empty table with 6 valid unique addresses, 2 invalid entries (one of them holding two addresses), 1 empty entry and 1 repeat of a saved address in different case, the system shall hold exactly 6 submission records at the end.
@@ -134,6 +134,11 @@ flowchart TD
 - **REQ-24 — No answer in time:** IF the page receives no result within 2 seconds of the button or key press, THEN the page shall keep the entry in the field and show "Something went wrong. Please try again."
 - **REQ-25 — Simultaneous duplicate message:** IF the system does not save a submission because a simultaneous submission of the same email address was saved, THEN the page shall show "This email has already been submitted." to that visitor.
 - **REQ-26 (OKR-1) — Pass test, messages:** When the dev team runs the pass test in REQ-22, the page shall show the correct message for each of the 10 submissions within 2 seconds of its press.
+- **REQ-27 — Late result ignored:** IF a result reaches the page after the page shows "Something went wrong. Please try again." for that submission, THEN the page shall ignore that result and keep showing the error message.
+- **REQ-28 — One submission at a time:** While a submission waits for its result, the page shall lock the input field and ignore further presses of the Enter button or the Enter key until a result message shows.
+- **REQ-29 — Connection failure:** IF the page cannot reach the system, THEN the page shall keep the entry in the field and show "Something went wrong. Please try again." at once, without waiting the 2 seconds in REQ-24.
+- **REQ-30 — Previous message cleared:** When the visitor starts a new submission, the page shall remove the message from the previous submission.
+- **REQ-31 — No addresses in logs:** The system and the page shall not write a submitted entry or email address to any log.
 
 ## Rules, edge cases and failure modes
 
@@ -141,7 +146,7 @@ The system checks an entry in this order and stops at the first case that applie
 
 | # | Case | What the product does | Saves? | Field afterwards | REQ |
 |---|---|---|---|---|---|
-| 1 | Entry has spaces at the start or end | Removes them, then continues | — | — | REQ-06 |
+| 1 | Entry has whitespace at the start or end | Removes it, then continues | — | — | REQ-06 |
 | 2 | Empty after trimming | "Please enter your email address." | No | Entry kept | REQ-07, REQ-17 |
 | 3 | Fails the format rule (including several addresses) | "Please enter a valid email address." | No | Entry kept | REQ-08, REQ-17, REQ-19 |
 | 4 | The duplicate check cannot run | "Something went wrong. Please try again." | No | Entry kept | REQ-12 |
@@ -150,6 +155,10 @@ The system checks an entry in this order and stops at the first case that applie
 | 7 | New valid address | "Thank you. Your email has been submitted." | One record | Cleared | REQ-10, REQ-11 |
 | 8 | Same new address submitted twice at the same time | First: "Thank you. Your email has been submitted." Second: "This email has already been submitted." | One record | As in rows 7 and 5 | REQ-21, REQ-25 |
 | 9 | No result reaches the page within 2 seconds | "Something went wrong. Please try again." A retry after a save that went through shows the duplicate message. | Possibly, if the save went through | Entry kept | REQ-24, REQ-09 |
+| 10 | The page cannot reach the system | "Something went wrong. Please try again." at once | No | Entry kept | REQ-29 |
+| 11 | A result arrives after the error message shows | Ignored; the error message stays | Possibly, if the save went through | Entry kept | REQ-27 |
+
+While a submission waits for its result, the field is locked and further presses do nothing (REQ-28). A new submission removes the previous message (REQ-30). No log holds a submitted address (REQ-31).
 
 Browser pop-up validation never replaces these messages (REQ-20).
 
@@ -189,6 +198,7 @@ No analytics (out of scope). OKR-1 is measured by running the pass test (REQ-22,
 | REQ-07, REQ-08, REQ-09 | Story 2 |
 | REQ-10, REQ-11, REQ-12, REQ-13 | Story 1 |
 | REQ-14 (OKR-1), REQ-24 | Story 1 |
+| REQ-27, REQ-28, REQ-29, REQ-30, REQ-31 | Story 1 |
 | REQ-15, REQ-16 | Story 1 |
 | REQ-17, REQ-18, REQ-19, REQ-20, REQ-21, REQ-25 | Story 2 |
 | REQ-22 (OKR-1), REQ-26 (OKR-1) | Story 2 |
@@ -213,3 +223,17 @@ No open questions remain. Tamer [answered all nine in writing](../../distill-sou
 | OQ-7 Validation | Format only, after trimming; empty and invalid messages; entry stays | REQ-06, REQ-07, REQ-08, REQ-17, REQ-19 |
 | OQ-8 Duplicates | Stored once ignoring case; original unchanged; duplicate message | INV-3, REQ-09, REQ-17, REQ-18, REQ-21, REQ-25 |
 | OQ-9 Page and exclusions | Heading, placeholder, "Enter" button and key; exclusion list; internal only; test data deleted at end (end declared by the PM, per the tech lead review) | REQ-01 to REQ-05, REQ-23, Context |
+
+### Changes in v1.3.0
+
+The PM, Farooq Asif, confirmed these rules on 2026-12-23 while the email-submission specification was refined (draft spec commit 05c67cc). Tamer's answers did not cover them. v1.3.0 needs Tamer's approval before it becomes final.
+
+| Rule confirmed by the PM | Lands in |
+|---|---|
+| A result that arrives after "Something went wrong" is showing is ignored | REQ-27, Rules row 11 |
+| Tabs and other whitespace count as spaces, in trimming and in the format rule | REQ-06, REQ-19, Nouns, Rules row 1 |
+| While a submission waits, further presses do nothing and the field is locked until a message shows | REQ-28 |
+| When the connection fails, the error shows at once instead of after 2 seconds | REQ-29, Rules row 10, Alternate flow |
+| The previous message disappears when a new submission starts | REQ-30 |
+| Logs never contain the email address | REQ-31 |
+| A dot at the start or end of the domain makes the address invalid ("omar@.com", "omar@acme.com.") | REQ-19 |
