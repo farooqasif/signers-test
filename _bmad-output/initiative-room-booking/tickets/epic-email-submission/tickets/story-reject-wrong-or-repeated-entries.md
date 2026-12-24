@@ -10,7 +10,7 @@ after: [1]
 refined: false
 hitl: false
 risk: medium
-tracker_status: in-progress
+tracker_status: done
 ---
 
 # Reject wrong or repeated entries
